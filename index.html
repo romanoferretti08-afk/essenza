@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ESSENZA · Showroom</title>
+<meta name="description" content="ESSENZA: showroom virtual con vistas del edificio, plantas por piso y disponibilidad de unidades.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE  sereno, inmobiliario premium: el edificio habla, la interfaz susurra
+   IDEA   la maqueta de sala de ventas: el edificio entero, se elige un piso y se ve la planta desde arriba
+   PICTURE el edificio a pantalla completa, después la planta cenital con las unidades marcadas
+   COLOUR negro cálido, arena (marca), salvia para disponible, ámbar reservada, terracota vendida
+   TYPE   Jost liviana para la marca y títulos + Inter para datos
+   LAYOUT app de una pantalla: imagen a sangre, barra flotante arriba, paneles translúcidos; en celular los pisos pasan abajo */
+:root{color-scheme:dark;--bg:#12110e;--bg2:#1b1915;--ink:#efe8dc;--mute:#a9a093;--line:rgba(233,220,198,.16);--sand:#d8c3a0;--sand2:#b89f78;--ok:#8fb88a;--res:#d9a54c;--sold:#c9634f;--panel:rgba(24,22,18,.78);--r:14px}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:2px solid var(--sand);outline-offset:2px}
+img,video{display:block;width:100%;height:100%;object-fit:cover}
+.screen{position:fixed;inset:0;opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s}
+.screen.on{opacity:1;visibility:visible}
+.fill{position:absolute;inset:0;width:100%;height:100%}
+.panel{background:var(--panel);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:var(--r)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;font-weight:500;transition:background .2s,transform .2s}
+.btn-sand{background:var(--sand);color:#1b1610}
+.btn-sand:hover{background:#e6d4b4}
+.btn-ghost{border:1px solid var(--line);background:rgba(255,255,255,.04)}
+a.btn{text-decoration:none}
+.btn-ghost:hover{background:rgba(255,255,255,.1)}
+.ib{width:44px;height:44px;display:grid;place-items:center;border-radius:12px}
+.ib svg,.btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ib:hover{background:rgba(255,255,255,.1)}
+.mark{font-family:Jost,sans-serif;font-weight:300;letter-spacing:.32em;text-indent:.32em}
+/* portada */
+#splash .shade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(18,17,14,.15),rgba(18,17,14,.75))}
+.seal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:22px;text-align:center}
+.seal .logo{width:min(220px,58vw);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;align-content:center;gap:6px;background:rgba(18,17,14,.55);border:1px solid rgba(216,195,160,.5);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.seal .logo b{font-size:clamp(22px,6vw,30px)}
+.seal .logo small{color:var(--mute);font-size:12px}
+.seal .tag{margin:0;font:300 18px Jost,sans-serif;letter-spacing:.04em;color:var(--ink);text-shadow:0 1px 12px rgba(0,0,0,.6)}
+.seal .logo img{width:70%;height:auto;object-fit:contain}
+/* intro */
+#intro{background:#000}
+.skip{position:absolute;left:16px;bottom:16px;display:flex;gap:10px;align-items:center}
+.skip span{color:var(--ink);font-size:13px;background:rgba(18,17,14,.6);padding:6px 12px;border-radius:999px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.skip span:empty{display:none}
+#skip{background:rgba(18,17,14,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.aerial{transform-box:view-box;transform-origin:50% 50%}
+.screen.on .aerial.play{animation:fly 6s cubic-bezier(.5,0,.2,1) forwards}
+@keyframes fly{to{transform:scale(3.4)}}
+/* barra superior */
+#top{position:fixed;inset:14px 14px auto;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;z-index:30;pointer-events:none;opacity:0;transition:opacity .4s}
+#top.on{opacity:1}
+#top>*{pointer-events:auto}
+.tl,.tr{display:flex;gap:8px}
+.tr .panel,.tl .panel{display:flex}
+#searchBtn{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;height:44px;padding:0 18px;font-weight:600}
+#searchBtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
+/* vista exterior */
+#ext svg text{font-family:Jost,sans-serif}
+.zone{fill:var(--sand);fill-opacity:0;stroke:var(--sand);stroke-opacity:0;stroke-width:2;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill-opacity .25s,stroke-opacity .25s}
+.zone:hover,.zone.hl{fill-opacity:.2;stroke-opacity:.9}
+.arrow{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:rgba(239,232,220,.88);color:#1b1610;z-index:5}
+.arrow svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
+.arrow.prev{left:16px}.arrow.next{right:16px}
+.vlabel{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:14px;align-items:center;padding:8px 8px 8px 16px;white-space:nowrap;font-size:13px}
+.vlabel .muted{color:var(--mute)}
+#extStage{transition:opacity .45s}
+.tvid{opacity:0;pointer-events:none;object-fit:cover}
+.tvid.on{opacity:1}
+#extStage.fade{opacity:0}
+#mapa{background:#191713}
+#mapa .hot{cursor:pointer;outline:none}
+#mapa .hot rect{fill:transparent;stroke:#d8c3a0;stroke-width:0;transition:stroke-width .2s}
+#mapa .hot:hover rect,#mapa .hot:focus-visible rect{stroke-width:4}
+#mapa .pulse{fill:none;stroke:#d8c3a0;stroke-width:5;transform-box:fill-box;transform-origin:center;animation:pulse 2.4s ease-out infinite;pointer-events:none}
+#mapa .pulse.p2{animation-delay:1.2s}
+@keyframes pulse{0%{transform:scale(1);opacity:.9}100%{transform:scale(2.6);opacity:0}}
+#mapa .poi{fill:transparent;cursor:default}
+#mapa .numst{pointer-events:none}
+#mapa .stn{stroke:#ff4fa3;stroke-width:4;stroke-dasharray:14 8}
+#mapa .numst circle{fill:#ff4fa3;stroke:#fff;stroke-width:3}
+#mapa .numst text{fill:#fff;font:700 26px Inter,sans-serif}
+#mapa .hit{stroke:transparent;stroke-width:70;pointer-events:stroke;cursor:pointer}
+#mapa .street .vis,#mapa .street .lab{opacity:0;transition:opacity .3s;pointer-events:none}
+#mapa .street:hover .vis,#mapa .street.on .vis,#mapa .street:hover .lab,#mapa .street.on .lab{opacity:1}
+#mapa .stb{stroke:rgba(18,17,14,.55);stroke-width:13;stroke-linecap:round;stroke-linejoin:round}
+#mapa .std{stroke:#fff;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 17}
+#mapa .street:hover .std,#mapa .street.on .std{animation:flow .9s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-36}}
+#mapa .lab rect{fill:#fff;filter:drop-shadow(0 2px 6px rgba(0,0,0,.45))}
+#mapa .lab text{fill:#1b1915;font:600 17px Inter,sans-serif;letter-spacing:3px}
+#mapa .lab.m text{font-size:26px;letter-spacing:4px}
+.maphint{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);padding:10px 18px;font-size:14px;white-space:nowrap}
+.maphint b{font-family:Jost,sans-serif;font-weight:500;letter-spacing:.2em;color:var(--sand)}
+.tip{position:fixed;z-index:40;pointer-events:none;padding:10px 14px;font-size:13px;line-height:1.4;opacity:0;transition:opacity .15s;max-width:240px}
+.tip.on{opacity:1}
+.tip b{display:block;font-size:14px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:1px}
+/* pisos */
+#pisos{background:#191713}
+.planbox{position:absolute;inset:0}
+.planbox{transition:opacity .42s ease,transform .42s ease,filter .42s ease}
+.planbox.out{opacity:0;transform:translateY(var(--dy,20px)) scale(.985);filter:blur(6px)}
+.planbox.in{opacity:0;transform:translateY(var(--dy,-20px)) scale(.985);filter:blur(6px);transition:none}
+.ftitle{transition:opacity .3s}
+.ftitle.out{opacity:0}
+#floorBadge{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);pointer-events:none;text-align:center;opacity:0;transition:opacity .3s,transform .3s;font:300 clamp(34px,5vw,56px)/1 Jost,sans-serif;letter-spacing:.04em;color:var(--ink);text-shadow:0 2px 18px rgba(0,0,0,.6)}
+#floorBadge small{display:block;font:500 13px Inter,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--sand);margin-bottom:10px}
+#floorBadge.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.scrim{position:absolute;left:0;right:0;pointer-events:none;z-index:1}
+.scrim.t{top:0;height:190px;background:linear-gradient(rgba(12,11,9,.82),rgba(12,11,9,0))}
+.scrim.b{bottom:0;height:90px;background:linear-gradient(rgba(12,11,9,0),rgba(12,11,9,.8))}
+#floors,.legend{z-index:2}
+.legend{color:#d8d0c3;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.ftitle small{text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.planbox svg{width:100%;height:100%}
+.plansvg text{font-family:Inter,sans-serif;paint-order:stroke;stroke:#16140f;stroke-width:2.2px;stroke-linejoin:round}
+.plansvg .lot{fill:#211e19;stroke:#e9dcc5;stroke-width:2.5;vector-effect:non-scaling-stroke}
+.plansvg .z{stroke:rgba(233,220,198,.55);stroke-width:1;vector-effect:non-scaling-stroke}
+.plansvg .zl{fill:var(--mute);font-size:4.6px;text-anchor:middle}
+.plansvg .u .uo{fill:var(--c);fill-opacity:.13;stroke:var(--c);stroke-width:2;vector-effect:non-scaling-stroke;transition:fill-opacity .2s}
+.plansvg .u{cursor:pointer}
+.plansvg .u:hover .uo,.plansvg .u.hi .uo,.plansvg .u:focus-visible .uo{fill-opacity:.34}
+.plansvg .u,.plansvg .u:focus,.plansvg .u:focus-visible,svg [tabindex]:focus,svg [tabindex]:focus-visible{outline:none}
+.plansvg .u:focus-visible .uo{stroke-width:3.5}
+.plansvg .u.dim{opacity:.35}
+.plansvg .ul{font-size:5.4px;font-weight:600;fill:var(--ink);text-anchor:middle}
+.plansvg .street{font-size:5.6px;letter-spacing:1.4px;fill:rgba(233,220,198,.55);font-family:Jost,sans-serif}
+#floors{position:absolute;right:16px;top:50%;transform:translateY(-50%);padding:10px 8px;display:grid;gap:2px;width:112px;text-align:center}
+#floors h3{margin:2px 0 6px;font:500 14px Jost,sans-serif;letter-spacing:.08em}
+#floors button{min-height:40px;border-radius:9px;color:var(--mute);font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px}
+#floors button:hover{background:rgba(255,255,255,.07);color:var(--ink)}
+#floors button.on{background:rgba(216,195,160,.2);color:var(--ink);font-weight:600}
+#floors button small{font-size:11px;color:var(--ok)}
+.legend{position:absolute;left:24px;bottom:16px;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);align-items:center}
+.legend em{font-style:normal;opacity:.75}
+.ftitle{position:absolute;z-index:2;left:24px;top:78px;font:300 clamp(24px,3vw,34px)/1.05 Jost,sans-serif;letter-spacing:-.01em}
+.ftitle small{display:block;font:14px Inter,sans-serif;color:var(--mute);margin-top:6px}
+/* placeholders */
+.ph{width:100%;height:100%;display:grid;place-items:center;align-content:center;gap:6px;text-align:center;padding:16px;color:var(--mute);background:repeating-linear-gradient(135deg,rgba(216,195,160,.05) 0 10px,transparent 10px 20px),linear-gradient(160deg,#2a261f,#191713);border:1px dashed rgba(216,195,160,.35);border-radius:inherit}
+.ph svg{width:34px;height:34px;fill:none;stroke:var(--sand2);stroke-width:1.4}
+.ph b{color:var(--ink);font-weight:500;font-size:14px}
+.ph small{font:12px ui-monospace,Menlo,monospace;color:var(--sand2);overflow-wrap:anywhere}
+/* overlays */
+.ov{position:fixed;inset:0;z-index:50;background:rgba(8,7,6,.62);display:none;padding:16px}
+.ov.on{display:flex;align-items:center;justify-content:center}
+.ov>.box{width:min(1180px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden}
+.hd{display:flex;align-items:center;gap:12px;padding:10px 10px 10px 20px;border-bottom:1px solid var(--line)}
+.hd h2{margin:0;font:400 20px Jost,sans-serif;flex:1}
+.badge{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--c);border:1px solid color-mix(in srgb,var(--c) 50%,transparent)}
+.car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;flex:1}
+.car::-webkit-scrollbar{display:none}
+.car>*{flex:0 0 100%;scroll-snap-align:center;min-width:0}
+.cnav{display:flex;align-items:center;justify-content:center;gap:14px;padding:10px;color:var(--mute);font-size:13px}
+/* ficha unidad */
+#unit .box{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;background:none;border:0;height:min(720px,100%)}
+#unit .col{display:flex;flex-direction:column;overflow:hidden}
+.tabs{display:flex;gap:8px;padding:12px 16px 0;justify-content:center;flex-wrap:wrap}
+.tabs button{min-height:38px;padding:0 14px;border-radius:9px;border:1px solid var(--line);font-size:13px;font-weight:500}
+.tabs button.on{background:var(--sand);color:#1b1610;border-color:var(--sand)}
+#uMedia{flex:1;margin:12px 16px 0;border-radius:10px;overflow:hidden;min-height:220px}
+#uMedia .car{height:100%}
+.uinfo{overflow-y:auto;padding:14px 16px 18px;display:flex;flex-direction:column;gap:12px}
+.uinfo>*{flex:none;margin:0}
+.cover{aspect-ratio:16/9;border-radius:10px;overflow:hidden}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.card{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.card h4{margin:0 0 8px;font-size:13px;color:var(--mute);font-weight:500}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kv div span{display:block;font-size:12px;color:var(--mute)}
+.kv div b{font-weight:600;white-space:nowrap}
+.rows div{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.rows div:first-child{border-top:0}
+.rows b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.mini{height:220px}
+.mini svg{width:100%;height:100%}
+/* buscador */
+#search{position:fixed;top:66px;left:50%;transform:translateX(-50%);z-index:45;width:min(440px,calc(100% - 28px));display:none;max-height:calc(100% - 84px);flex-direction:column}
+#search.on{display:flex}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 16px}
+label.f{display:grid;gap:4px;font-size:12px;color:var(--mute)}
+select,input[type=text],input[type=tel],input[type=email],textarea{width:100%;min-height:44px;font-size:16px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:9px;padding:8px 12px}
+select option{background:#1b1915}
+.range{grid-column:1/-1}
+.dual{position:relative;height:28px}
+.dual input{position:absolute;inset:0;width:100%;pointer-events:none;appearance:none;-webkit-appearance:none;background:none;margin:0}
+.dual input::-webkit-slider-thumb{pointer-events:auto;-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--sand);border:3px solid #1b1915;cursor:pointer}
+.dual input::-moz-range-thumb{pointer-events:auto;width:18px;height:18px;border-radius:50%;background:var(--sand);border:3px solid #1b1915;cursor:pointer}
+.dual .trk{position:absolute;left:0;right:0;top:12px;height:4px;border-radius:2px;background:var(--line)}
+.dual .sel{position:absolute;top:12px;height:4px;background:var(--sand)}
+.sw{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-size:14px;cursor:pointer}
+.sw input{width:40px;height:24px;appearance:none;-webkit-appearance:none;border-radius:12px;background:var(--line);position:relative;cursor:pointer;transition:background .2s}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--ink);transition:transform .2s}
+.sw input:checked{background:var(--ok)}
+.sw input:checked::after{transform:translateX(16px)}
+#results{overflow-y:auto;border-top:1px solid var(--line);padding:6px}
+#results button{width:100%;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-align:left;padding:10px;border-radius:9px;min-height:44px}
+#results button:hover{background:rgba(255,255,255,.07)}
+#results b{font-weight:600}
+#results span{color:var(--mute);font-size:13px}
+.count{padding:8px 16px;font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
+/* menú */
+#drawer{position:fixed;top:14px;left:14px;bottom:14px;width:260px;z-index:60;padding:16px;display:flex;flex-direction:column;gap:4px;transform:translateX(-110%);transition:transform .35s}
+#drawer.on{transform:none}
+#drawer .dlogo{display:grid;place-items:center;gap:2px;padding:18px 0 14px;border-bottom:1px solid var(--line);margin-bottom:8px}
+#drawer .dlogo b{font-size:24px}
+#drawer .dlogo small{color:var(--mute);font-size:12px}
+#drawer nav button{display:flex;gap:12px;align-items:center;width:100%;min-height:44px;padding:0 12px;border-radius:9px;color:var(--mute)}
+#drawer nav button:hover{background:rgba(255,255,255,.07);color:var(--ink)}
+#drawer nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6}
+#drawer .foot{margin-top:auto;font-size:12px;color:var(--mute);padding:8px 12px}
+#scrim{position:fixed;inset:0;z-index:55;display:none}
+#scrim.on{display:block}
+/* galería / amenities / ubicación */
+#gal .box,#amen .box,#map .box,#about .box{height:min(780px,100%)}
+#gal .car,#amen .stage{flex:1;background:#0c0b09}
+#gal .car>*{display:grid;place-items:center}
+#gal img{object-fit:contain}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);font-size:13px}
+.chips button.on{background:var(--sand);color:#1b1610;border-color:var(--sand)}
+#amen .stage{position:relative}
+.cap{padding:12px 20px;color:var(--mute);font-size:14px}
+.mapwrap{flex:1;position:relative;background:#1d1b17}
+.mapwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0;filter:grayscale(.3) contrast(.95)}
+.mapfoot{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;padding:12px 20px}
+.mapfoot a{color:var(--sand)}
+.about{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);flex:1;overflow:hidden;min-height:0}
+.aimg{position:relative;min-height:240px}
+.atext{overflow-y:auto;padding:clamp(20px,4vw,48px)}
+.atext h3{margin:0 0 6px;font:300 clamp(32px,4vw,48px)/1.05 Jost,sans-serif;letter-spacing:-.01em}
+.atext .sub{color:var(--sand);margin:0 0 24px;font-size:14px}
+.atext p{margin:0 0 16px;max-width:62ch;font-size:16px;line-height:1.65;color:#ddd5c8}
+.atext p:first-of-type{font-size:18px;color:var(--ink)}
+.atext .end{margin-top:28px;padding-top:22px;border-top:1px solid var(--line);font:300 22px/1.35 Jost,sans-serif;color:var(--ink)}
+.atext .end b{display:block;font-weight:400;font-size:clamp(26px,3vw,34px);color:var(--sand)}
+.atext .cta{margin-top:24px;display:flex;gap:8px;flex-wrap:wrap}
+/* contacto */
+#contact .box{width:min(520px,100%)}
+#cform{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px 20px 20px;overflow-y:auto}
+#cform .full{grid-column:1/-1}
+#cform textarea{min-height:96px;resize:vertical}
+#cform .acts{grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px}
+.sent{grid-column:1/-1;display:grid;gap:10px;padding:14px;border-radius:10px;background:rgba(143,184,138,.12);border:1px solid rgba(143,184,138,.4)}
+.sent a{color:var(--ink)}
+.err{grid-column:1/-1;color:var(--sold);font-size:13px;margin:0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);z-index:80;padding:10px 18px;opacity:0;transition:.3s;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.sample{color:var(--mute);font-size:12px;opacity:.8}
+@media (max-width:820px){
+ .planbox{inset:0}
+ .scrim.t{height:150px}
+ .scrim.b{height:170px}
+ #floors{top:auto;bottom:54px;right:12px;left:12px;transform:none;width:auto;display:flex;padding:6px;overflow-x:auto}
+ #floors h3{display:none}
+ #floors button{flex:1 0 auto;padding:0 12px}
+ .legend{left:12px;right:12px;bottom:12px;font-size:12px}
+ .ftitle{left:16px;top:70px}
+ #unit .box{grid-template-columns:1fr;overflow-y:auto;height:100%;display:block}
+ #unit .col{overflow:visible;margin-bottom:12px}
+ #uMedia{height:300px;flex:none}
+}
+@media (max-width:600px){
+ #searchBtn .lbl{display:none}
+ #searchBtn{padding:0 14px}
+ .tr .hide-s{display:none}
+ .arrow{width:40px;height:40px}
+ .arrow.prev{left:8px}.arrow.next{right:8px}
+ .ov{padding:8px}
+ .fgrid,#cform{grid-template-columns:1fr}
+ .about{grid-template-columns:1fr;overflow-y:auto;display:block}
+ .aimg{height:220px}
+ .atext{overflow:visible}
+ .vlabel .muted{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<section id="splash" class="screen on">
+  <div id="splashBg" class="fill"></div>
+  <div class="shade"></div>
+  <div class="seal">
+    <div class="logo" id="splashLogo"></div>
+    <button class="btn btn-sand" id="enter" style="min-width:150px">Entrar</button>
+    <p class="tag" id="splashTag"></p>
+  </div>
+</section>
+
+<section id="intro" class="screen">
+  <div id="introStage" class="fill"></div>
+  <div class="skip"><button class="btn btn-ghost" id="skip">Omitir intro</button><span id="cd"></span></div>
+</section>
+
+<section id="mapa" class="screen">
+  <svg class="fill" id="mapSvg" viewBox="0 0 2560 1429" preserveAspectRatio="xMidYMid slice" aria-label="Ubicación de ESSENZA">
+    <image href="assets/img/mapa-ubicacion.jpg" width="2560" height="1429"/>
+    <defs>
+      <mask id="streetMask" maskUnits="userSpaceOnUse" x="0" y="0" width="2560" height="1429">
+        <rect width="2560" height="1429" fill="#fff"/>
+        <!-- huecos para que las calles no pasen por encima de los pines -->
+        <rect x="1084" y="430" width="372" height="215" rx="40" fill="#000"/>
+        <rect x="1904" y="890" width="108" height="140" rx="40" fill="#000"/>
+        <rect x="1494" y="1078" width="110" height="140" rx="40" fill="#000"/>
+        <rect x="1800" y="1238" width="110" height="140" rx="40" fill="#000"/>
+      </mask>
+    </defs>
+    <g id="calles"></g>
+    <circle class="pulse" cx="1158" cy="508" r="66"/>
+    <circle class="pulse p2" cx="1158" cy="508" r="66"/>
+    <g class="hot" id="hotEssenza" tabindex="0" role="button" aria-label="Ver ESSENZA">
+      <rect x="1088" y="438" width="364" height="184" rx="30"/>
+    </g>
+    <circle class="poi" cx="1956" cy="952" r="48" data-n="Peluquería"/>
+    <circle class="poi" cx="1546" cy="1142" r="48" data-n="Supermercado"/>
+    <circle class="poi" cx="1852" cy="1298" r="48" data-n="Estación de tren"/>
+  </svg>
+  <div class="maphint panel">Tocá <b>ESSENZA</b> para conocer el edificio</div>
+</section>
+
+<section id="ext" class="screen">
+  <div id="extStage" class="fill"></div>
+  <button class="arrow prev" id="vPrev" aria-label="Vista anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button class="arrow next" id="vNext" aria-label="Vista siguiente"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  <div class="vlabel panel"><span id="vName"></span><span class="muted">Tocá un piso para ver su planta</span><button class="btn btn-ghost" data-go="mapa" style="min-height:36px;padding:0 14px"><svg viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M12 21s-7-6.3-7-12a7 7 0 0 1 14 0c0 5.7-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Vista aérea</button><button class="btn btn-sand" id="toFloors" style="min-height:36px;padding:0 14px">Ver pisos</button></div>
+</section>
+
+<section id="pisos" class="screen">
+  <div class="ftitle" id="fTitle"></div>
+  <div class="planbox" id="planBox"></div>
+  <div id="floorBadge" aria-live="polite"></div>
+  <div class="scrim t"></div><div class="scrim b"></div>
+  <aside id="floors" class="panel" aria-label="Pisos"></aside>
+  <div class="legend">
+    <span><i class="dot" style="--c:var(--ok)"></i>Disponible</span>
+    <span><i class="dot" style="--c:var(--res)"></i>Reservada</span>
+    <span><i class="dot" style="--c:var(--sold)"></i>Vendida</span>
+    <em>· Superficies del anteproyecto y estados de ejemplo, a confirmar</em>
+  </div>
+</section>
+
+<header id="top">
+  <div class="tl">
+    <div class="panel"><button class="ib" id="menuBtn" aria-label="Menú"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+    <div class="panel" id="backWrap" hidden><button class="ib" id="backBtn" aria-label="Volver al edificio"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button></div>
+  </div>
+  <button class="panel" id="searchBtn" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="lbl">Buscar unidades</span></button>
+  <div class="tr"><div class="panel">
+    <button class="ib" data-open="gal" aria-label="Galería"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 8"/></svg></button>
+    <button class="ib" data-open="amen" aria-label="Amenities"><svg viewBox="0 0 24 24"><path d="M3 17c2 0 2 1.5 4.5 1.5S10 17 12 17s2 1.5 4.5 1.5S19 17 21 17M7 14V5a2 2 0 0 1 4 0M13 14V5a2 2 0 0 1 4 0M7 9h6"/></svg></button>
+    <button class="ib hide-s" data-open="map" aria-label="Ubicación"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.3-7-12a7 7 0 0 1 14 0c0 5.7-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg></button>
+    <button class="ib hide-s" id="fsBtn" aria-label="Pantalla completa"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+  </div></div>
+</header>
+
+<div id="search" class="panel" role="dialog" aria-label="Buscar unidades">
+  <div class="fgrid">
+    <label class="f">Tipología<select id="fTip"></select></label>
+    <label class="f">Orientación<select id="fOri"></select></label>
+    <label class="f">Piso<select id="fPiso"></select></label>
+    <label class="f">Dormitorios<select id="fDorm"></select></label>
+    <div class="f range"><span id="supLbl" style="font-size:12px;color:var(--mute)"></span>
+      <div class="dual"><div class="trk"></div><div class="sel" id="supSel"></div><input type="range" id="supMin" aria-label="Superficie mínima"><input type="range" id="supMax" aria-label="Superficie máxima"></div></div>
+    <label class="sw"><input type="checkbox" id="fDisp">Solo unidades disponibles</label>
+  </div>
+  <div class="count" id="rCount"></div>
+  <div id="results"></div>
+</div>
+
+<div id="scrim"></div>
+<aside id="drawer" class="panel" aria-label="Menú">
+  <div class="dlogo"><b class="mark">ESSENZA</b><small id="dAddr"></small></div>
+  <nav>
+    <button data-go="splash"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/></svg>Inicio</button>
+    <button data-open="about"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5zM9 10h6M9 14h6M9 18h4"/></svg>El proyecto</button>
+    <button data-go="intro"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/></svg>Intro</button>
+    <button data-go="mapa"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.3-7-12a7 7 0 0 1 14 0c0 5.7-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Vista aérea</button>
+    <button data-go="ext"><svg viewBox="0 0 24 24"><path d="M4 21V8l8-5 8 5v13M9 21v-6h6v6"/></svg>Edificio</button>
+    <button data-go="pisos"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></svg>Pisos y unidades</button>
+    <button data-open="gal"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M21 16l-5-5-9 8"/></svg>Galería</button>
+    <button data-open="amen"><svg viewBox="0 0 24 24"><path d="M3 17c2 0 2 1.5 4.5 1.5S10 17 12 17s2 1.5 4.5 1.5S19 17 21 17"/></svg>Amenities</button>
+    <button data-open="map"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.3-7-12a7 7 0 0 1 14 0c0 5.7-7 12-7 12z"/></svg>Ubicación</button>
+    <button data-open="contact"><svg viewBox="0 0 24 24"><path d="M4 6h16v12H4zM4 7l8 6 8-6"/></svg>Contacto</button>
+  </nav>
+  <div class="foot" id="dFoot"></div>
+</aside>
+
+<div class="ov" id="unit" role="dialog" aria-modal="true">
+  <div class="box">
+    <section class="col panel">
+      <div class="hd"><h2 id="uTitle"></h2><span class="badge" id="uBadge"></span><button class="ib" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="tabs" id="uTabs"><button data-t="galeria" class="on">Galería</button><button data-t="plano3d">Plano 3D</button><button data-t="plano2d">Plano 2D</button></div>
+      <div id="uMedia"></div>
+      <div class="cnav"><button class="ib" id="uPrev" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span id="uCount"></span><button class="ib" id="uNext" aria-label="Siguiente"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+    </section>
+    <aside class="col panel"><div class="uinfo" id="uInfo"></div></aside>
+  </div>
+</div>
+
+<div class="ov" id="gal" role="dialog" aria-modal="true"><div class="box panel">
+  <div class="hd"><h2>Galería</h2><button class="ib" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="car" id="gCar"></div>
+  <div class="cnav"><button class="ib" id="gPrev" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span id="gCount"></span><button class="ib" id="gNext" aria-label="Siguiente"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+</div></div>
+
+<div class="ov" id="amen" role="dialog" aria-modal="true"><div class="box panel">
+  <div class="hd"><h2>Amenities</h2><div class="chips" id="aChips"></div><button class="ib" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="stage" id="aStage"></div>
+  <div class="cap" id="aCap"></div>
+</div></div>
+
+<div class="ov" id="about" role="dialog" aria-modal="true"><div class="box panel">
+  <div class="hd"><h2>El proyecto</h2><button class="ib" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="about">
+    <div class="aimg" id="abImg"></div>
+    <article class="atext" id="abText"></article>
+  </div>
+</div></div>
+
+<div class="ov" id="map" role="dialog" aria-modal="true"><div class="box panel">
+  <div class="hd"><h2>Ubicación</h2><button class="ib" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="mapwrap" id="mapWrap"></div>
+  <div class="mapfoot"><span id="mAddr"></span><a id="mLink" target="_blank" rel="noopener">Abrir en Google Maps</a></div>
+</div></div>
+
+<div class="ov" id="contact" role="dialog" aria-modal="true"><div class="box panel">
+  <div class="hd"><h2>Contacto</h2><button class="ib" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <form id="cform" novalidate>
+    <label class="f">Nombre<input type="text" id="cNom" autocomplete="given-name"></label>
+    <label class="f">Apellido<input type="text" id="cApe" autocomplete="family-name"></label>
+    <label class="f">Teléfono<input type="tel" id="cTel" autocomplete="tel"></label>
+    <label class="f">Email<input type="email" id="cMail" autocomplete="email"></label>
+    <label class="f full">Mensaje<textarea id="cMsg"></textarea></label>
+    <p class="err" id="cErr" hidden></p>
+    <div id="cOut" class="full" hidden></div>
+    <div class="acts"><button type="button" class="btn btn-ghost" data-close>Cancelar</button><button type="submit" class="btn btn-sand">Enviar consulta</button></div>
+  </form>
+</div></div>
+
+<div class="tip panel" id="tip"></div>
+<div class="toast panel" id="toast"></div>
+
+<script src="assets/config.js"></script>
+<script>
+{
+/* =====================================================================
+   CONFIGURACIÓN DE ESSENZA
+   Todo el contenido sale de acá. Para sumar material:
+   1. Poné el archivo en assets/img o assets/video (al lado de index.html)
+   2. Escribí la ruta en el campo que corresponde (ej: img:'assets/img/vista-frente.jpg')
+   Si un campo está vacío ('') se muestra un recuadro que indica qué falta.
+   ===================================================================== */
+const CONFIG = {
+  proyecto: {
+    nombre: 'ESSENZA',
+    calle: 'NICOLÁS DE ARREDONDO',
+    direccion: 'Nicolás de Arredondo 2572',
+    localidad: 'Morón, Buenos Aires',
+    mapa: 'Nicolás de Arredondo 2572, Morón, Provincia de Buenos Aires',  // lo que se busca en Google Maps
+    desarrolladora: 'ESSENZA',
+    logo: '',                         // assets/img/logo-essenza.png (fondo transparente)
+    whatsapp: '',                     // número con código de país, sin + ni espacios (ej: 5491112345678)
+    email: '',                        // mail de ventas
+    lema: 'Casas en altura',
+    cierre: ['Una arquitectura pensada para sentirse propia.', 'Una casa. En altura.'],
+    descripcion: [
+      'Essenza nace con la intención de reinterpretar la forma de vivir en un departamento, incorporando muchas de las cualidades y sensaciones propias de una casa.',
+      'Un desarrollo residencial boutique donde la amplitud, la privacidad, la luz natural y la conexión con el exterior se integran con una arquitectura contemporánea, cálida y profundamente habitable.',
+      'El concepto de Casas en altura sintetiza esa idea: viviendas pensadas no simplemente como departamentos, sino como hogares. Espacios donde interior y exterior dialogan, los balcones adquieren verdadero protagonismo y la vegetación forma parte de la arquitectura y de la experiencia cotidiana.',
+      'Essenza propone una estética contemporánea, natural y atemporal. La calidez surge de la combinación equilibrada de materiales nobles, texturas, tonos minerales, madera, vidrio, vegetación e iluminación, buscando espacios sofisticados pero relajados, elegantes sin resultar ostentosos.',
+      'Lo premium no se plantea como una acumulación de recursos ni como una expresión de lujo evidente. Se manifiesta en la calidad del diseño, las proporciones, la elección de los materiales, la resolución de los detalles, el confort y la experiencia integral de cada espacio.',
+      'La naturaleza constituye otro de sus elementos esenciales. El paisajismo acompaña la arquitectura desde el acceso hasta los balcones, terrazas y espacios comunes, aportando verde, privacidad, sombra y una relación más cercana con el exterior.',
+      'La iluminación completa esa experiencia. Durante el día, aprovechando la presencia de luz natural; durante la noche, construyendo una atmósfera cálida y serena que pone en valor la arquitectura, los materiales y la vegetación.',
+      'Essenza busca transmitir una manera de vivir: contemporánea pero cálida, sofisticada pero natural, urbana pero conectada con el verde.'
+    ],
+    imagenProyecto: 'assets/img/fachada-dia.jpg'
+  },
+  portada: 'assets/video/portada-loop.mp4',     // video en loop de la pantalla de inicio (o una imagen)
+  portadaPoster: 'assets/img/portada-poster.jpg', // imagen que se ve mientras carga el video
+  intro: { video: 'assets/video/intro.mp4' },
+  // Vistas del edificio. w y h = tamaño del render en píxeles.
+  // zonas: polígono de cada piso sobre ESE render, en píxeles [[x,y],...].
+  // transicion: video que lleva de esta vista a la siguiente (opcional).
+  vistas: [
+    { nombre: 'Frente · día',   img: 'assets/img/fachada-dia.jpg',   w: 2560, h: 1429, transicion: '', zonas: [{"piso":"az","poly":[[70,204],[2475,204],[2475,293],[70,293]]},{"piso":"2","poly":[[55,293],[2484,293],[2484,545],[55,545]]},{"piso":"1","poly":[[55,545],[2484,545],[2484,795],[55,795]]},{"piso":"pb","poly":[[0,795],[2560,795],[2560,1098],[0,1098]]}],
+      vertical: { img: 'assets/img/fachada-dia-v.jpg', w: 1440, h: 2580, zonas: [{"piso":"az","poly":[[15,965],[1420,965],[1420,1020],[15,1020]]},{"piso":"2","poly":[[15,1020],[1420,1020],[1420,1185],[15,1185]]},{"piso":"1","poly":[[15,1185],[1420,1185],[1420,1335],[15,1335]]},{"piso":"pb","poly":[[15,1335],[1420,1335],[1420,1575],[15,1575]]}] } },
+    { nombre: 'Frente · noche', img: 'assets/img/fachada-noche.jpg', w: 2560, h: 1429, transicion: '', zonas: [{"piso":"az","poly":[[70,204],[2475,204],[2475,293],[70,293]]},{"piso":"2","poly":[[55,293],[2484,293],[2484,545],[55,545]]},{"piso":"1","poly":[[55,545],[2484,545],[2484,795],[55,795]]},{"piso":"pb","poly":[[0,795],[2560,795],[2560,1098],[0,1098]]}],
+      vertical: { img: 'assets/img/fachada-noche-v.jpg', w: 1440, h: 2580, zonas: [{"piso":"az","poly":[[0,975],[1440,975],[1440,1030],[0,1030]]},{"piso":"2","poly":[[0,1030],[1440,1030],[1440,1190],[0,1190]]},{"piso":"1","poly":[[0,1190],[1440,1190],[1440,1335],[0,1335]]},{"piso":"pb","poly":[[0,1335],[1440,1335],[1440,1565],[0,1565]]}] } }
+  ],
+  // Marco común de todas las plantas, en metros (calle abajo). Las imágenes cubren ese marco.
+  // view = zona visible en computadora [x, y, ancho, alto] en metros (la que cubren los renders cenitales)
+  planta: { W: 67.59, H: 38.02, ox: 18.61, oy: 2.61, bw: 30.36, bh: 28.03, view: [8.8, 2.5, 49.9, 28.15] },
+  pisos: [
+    { id: 'az', nombre: 'Azotea', corto: 'Azotea', planta: 'assets/img/planta-azotea-render.jpg', render: true, nota: 'Azoteas propias de las unidades del 2° piso' },
+    { id: '2',  nombre: 'Piso 2', corto: '2', planta: 'assets/img/planta-p1-render.jpg', render: true },
+    { id: '1',  nombre: 'Piso 1', corto: '1', planta: 'assets/img/planta-p1-render.jpg', render: true },
+    { id: 'pb', nombre: 'Planta baja', corto: 'PB', planta: 'assets/img/planta-pb-render.jpg', render: true }
+  ],
+  // Superficies calculadas sobre la lámina de anteproyecto (cubierta con muros: exteriores enteros, divisorios a eje).
+  // semi = balcón cubierto. desc = parque o azotea propia (valores de la lámina). ESTADO: a completar por ventas.
+  unidades: [
+    {"uf":"PB A","piso":"pb","amb":4,"dorm":3,"banos":3,"toilette":false,"orient":"Contrafrente","cub":118.2,"semi":0,"desc":160.69,"descTipo":"Parque propio con pileta","estado":"vendida","c":[14.59,5.45],"polys":[[[23.0,1.85],[11.01,1.85],[11.01,18.08],[14.08,18.08],[14.08,11.8],[15.25,11.8],[15.25,8.99],[23.0,8.99]]]},
+    {"uf":"PB B","piso":"pb","amb":3,"dorm":2,"banos":2,"toilette":true,"orient":"Contrafrente","cub":116.9,"semi":0,"desc":130.0,"descTipo":"Parque propio con pileta","estado":"disponible","c":[26.44,10.45],"polys":[[[15.26,9.02],[15.26,11.82],[22.99,11.82],[22.99,14.95],[30.2,14.95],[30.2,1.85],[22.99,1.85],[22.99,9.02]]]},
+    {"uf":"PB C","piso":"pb","amb":4,"dorm":3,"banos":3,"toilette":true,"orient":"Frente","cub":145.8,"semi":0,"desc":74.04,"descTipo":"Parque propio al frente","estado":"reservada","c":[25.61,21.68],"polys":[[[30.2,14.98],[22.95,14.98],[22.95,18.14],[15.25,18.14],[15.25,26.25],[30.2,26.25]]]},
+    {"uf":"1°A","piso":"1","amb":4,"dorm":3,"banos":3,"toilette":true,"orient":"Frente","cub":153.9,"semi":23.9,"desc":0,"descTipo":"","estado":"vendida","c":[4.73,21.68],"polys":[[[0.23,14.98],[0.23,27.88],[15.21,27.88],[15.21,18.08],[14.01,18.08],[14.01,14.98],[11.45,14.98],[11.45,18.08],[7.46,18.08],[7.46,14.98]]]},
+    {"uf":"1°B","piso":"1","amb":3,"dorm":2,"banos":2,"toilette":true,"orient":"Contrafrente","cub":121.5,"semi":11.4,"desc":0,"descTipo":"","estado":"disponible","c":[3.93,10.58],"polys":[[[0.23,0.25],[0.23,14.95],[7.43,14.95],[7.43,11.88],[11.45,11.88],[11.45,14.95],[14.02,14.95],[14.02,8.99],[7.43,8.99],[7.43,0.25]]]},
+    {"uf":"1°C","piso":"1","amb":2,"dorm":1,"banos":1,"toilette":true,"orient":"Contrafrente","cub":56.1,"semi":12.5,"desc":0,"descTipo":"","estado":"vendida","c":[11.2,5.38],"polys":[[[7.4,0.25],[7.4,8.96],[15.21,8.96],[15.21,0.25]]]},
+    {"uf":"1°D","piso":"1","amb":2,"dorm":1,"banos":1,"toilette":true,"orient":"Contrafrente","cub":56.3,"semi":12.5,"desc":0,"descTipo":"","estado":"disponible","c":[18.75,5.38],"polys":[[[15.17,0.25],[15.17,8.96],[22.98,8.96],[22.98,0.25]]]},
+    {"uf":"1°E","piso":"1","amb":3,"dorm":2,"banos":2,"toilette":true,"orient":"Contrafrente","cub":113.5,"semi":11.4,"desc":0,"descTipo":"","estado":"reservada","c":[26.43,10.6],"polys":[[[23.01,0.25],[23.01,9.0],[16.49,9.0],[16.49,11.86],[23.01,11.86],[23.01,14.95],[30.21,14.95],[30.21,0.25]]]},
+    {"uf":"1°F","piso":"1","amb":4,"dorm":3,"banos":3,"toilette":true,"orient":"Frente","cub":145.9,"semi":23.9,"desc":0,"descTipo":"","estado":"disponible","c":[25.6,21.68],"polys":[[[30.21,14.98],[22.95,14.98],[22.95,18.1],[15.23,18.1],[15.23,27.88],[30.21,27.88]]]},
+    {"uf":"2°A","piso":"2","amb":4,"dorm":3,"banos":3,"toilette":true,"orient":"Frente","cub":153.9,"semi":23.9,"desc":170.07,"descTipo":"Azotea propia con parrilla","estado":"disponible","c":[4.73,21.68],"polys":[[[0.23,14.98],[0.23,27.88],[15.21,27.88],[15.21,18.08],[14.01,18.08],[14.01,14.98],[11.45,14.98],[11.45,18.08],[7.46,18.08],[7.46,14.98]]],"terraza":{"piso":"az","c":[5.3,22.7],"polys":[[[0.26,14.85],[7.3,14.85],[7.3,18.06],[15.19,18.06],[15.19,27.69],[0.26,27.69]]]}},
+    {"uf":"2°B","piso":"2","amb":3,"dorm":2,"banos":2,"toilette":true,"orient":"Contrafrente","cub":121.5,"semi":11.4,"desc":114.58,"descTipo":"Azotea propia con parrilla","estado":"reservada","c":[3.93,10.58],"polys":[[[0.23,0.25],[0.23,14.95],[7.43,14.95],[7.43,11.88],[11.45,11.88],[11.45,14.95],[14.02,14.95],[14.02,8.99],[7.43,8.99],[7.43,0.25]]],"terraza":{"piso":"az","c":[3.83,11.2],"polys":[[[0.26,0.21],[7.3,0.21],[7.3,14.85],[0.26,14.85]]]}},
+    {"uf":"2°C","piso":"2","amb":2,"dorm":1,"banos":1,"toilette":true,"orient":"Contrafrente","cub":56.1,"semi":12.5,"desc":79.77,"descTipo":"Azotea propia con parrilla","estado":"disponible","c":[11.2,5.38],"polys":[[[7.4,0.25],[7.4,8.96],[15.21,8.96],[15.21,0.25]]],"terraza":{"piso":"az","c":[11.25,4.13],"polys":[[[7.3,0.21],[15.19,0.21],[15.19,10.46],[7.3,10.46]]]}},
+    {"uf":"2°D","piso":"2","amb":2,"dorm":1,"banos":1,"toilette":true,"orient":"Contrafrente","cub":56.3,"semi":12.5,"desc":79.77,"descTipo":"Azotea propia con parrilla","estado":"vendida","c":[18.75,5.38],"polys":[[[15.17,0.25],[15.17,8.96],[22.98,8.96],[22.98,0.25]]],"terraza":{"piso":"az","c":[19.08,4.13],"polys":[[[23.08,10.46],[15.19,10.46],[15.19,0.21],[23.08,0.21]]]}},
+    {"uf":"2°E","piso":"2","amb":3,"dorm":2,"banos":2,"toilette":true,"orient":"Contrafrente","cub":113.5,"semi":11.4,"desc":114.58,"descTipo":"Azotea propia con parrilla","estado":"disponible","c":[26.43,10.6],"polys":[[[23.01,0.25],[23.01,9.0],[16.49,9.0],[16.49,11.86],[23.01,11.86],[23.01,14.95],[30.21,14.95],[30.21,0.25]]],"terraza":{"piso":"az","c":[26.5,11.25],"polys":[[[30.12,14.85],[23.08,14.85],[23.08,0.21],[30.12,0.21]]]}},
+    {"uf":"2°F","piso":"2","amb":4,"dorm":3,"banos":3,"toilette":true,"orient":"Frente","cub":145.9,"semi":23.9,"desc":170.07,"descTipo":"Azotea propia con parrilla","estado":"vendida","c":[25.6,21.68],"polys":[[[30.21,14.98],[22.95,14.98],[22.95,18.1],[15.23,18.1],[15.23,27.88],[30.21,27.88]]],"terraza":{"piso":"az","c":[25.03,22.7],"polys":[[[30.12,27.69],[15.19,27.69],[15.19,18.06],[23.08,18.06],[23.08,14.85],[30.12,14.85]]]}}
+  ],
+  // Por unidad podés sumar: galeria:['assets/img/1a-living.jpg',...], plano3d:'...', plano2d:'...'
+  // Calles de la vista aérea (coordenadas sobre mapa-ubicacion.jpg, 2560 × 1429).
+  // linea: x1, y1, x2, y2 (o más puntos si la calle quiebra). Con nombre vacío se ve su número; con nombre aparece al pasar el cursor.
+  mostrarNumeros: false,   // true = muestra las calles sin nombre con su número (para identificarlas)
+  calles: [
+    { n: 0,  nombre: 'San Pedro', linea: [1059, 0, 1066, 1429], t: 0.23 },
+    { n: 0,  nombre: 'Nicolás de Arredondo', linea: [0, 561, 2560, 575], t: 0.18, tm: 0.54, lado: 70 },
+    { n: 0,  nombre: 'Gdor. Inocencio Arias', linea: [0, 1087, 2020, 1140], t: 0.24 },
+    { n: 1,  nombre: 'Arrecifes', linea: [140, 0, 140, 1429] },
+    { n: 2,  nombre: 'San Nicolás', linea: [490, 0, 490, 1429] },
+    { n: 3,  nombre: 'España', linea: [688, 0, 688, 1429] },
+    { n: 4,  nombre: 'Italia', linea: [877, 0, 877, 1429] },
+    { n: 5,  nombre: 'Rodríguez Peña', linea: [1300, 0, 1300, 1429] },
+    { n: 6,  nombre: 'Carlos Casares', linea: [1688, 0, 1688, 1400] },
+    { n: 7,  nombre: 'Nicolás Avellaneda', linea: [1980, 0, 1980, 1125] },
+    { n: 8,  nombre: 'Agustín Vedia', linea: [2190, 0, 2190, 800] },
+    { n: 9,  nombre: 'Mercedes', linea: [2300, 0, 2300, 880] },
+    { n: 12, nombre: 'Pedro Goyena', linea: [0, 65, 1062, 65, 1062, 140, 2560, 140], t: 0.1 },
+    { n: 14, nombre: 'Marqués de Loreto', linea: [0, 348, 2560, 350], t: 0.22 },
+    { n: 15, nombre: 'Montes de Oca', linea: [0, 800, 2560, 800] },
+    { n: 16, nombre: 'Mar Chiquita', linea: [140, 1237, 877, 1237], t: 0.5 },
+    { n: 17, nombre: 'Francia', linea: [0, 1374, 1062, 1374] , t: 0.4 },
+    { n: 20, nombre: '', linea: [2537, 140, 2537, 870], t: 0.5 }
+  ],
+  galeria: [
+    { titulo: 'Fachada · noche', img: 'assets/img/fachada-noche.jpg' }, { titulo: 'Fachada · día', img: 'assets/img/fachada-dia.jpg' }, { titulo: 'Acceso y hall', img: '' }, { titulo: 'Living comedor', img: '' },
+    { titulo: 'Cocina', img: '' }, { titulo: 'Dormitorio principal', img: '' }, { titulo: 'Corte seccional', img: '' },
+    { titulo: 'Parque con pileta', img: '' }, { titulo: 'Azotea propia', img: '' }
+  ],
+  amenities: [
+    { nombre: 'Parques con pileta', media: '', archivo: 'assets/video/parque-pileta.mp4', texto: 'Las unidades de planta baja tienen parque propio; PB A y PB B, con pileta de 2,5 × 7 m.' },
+    { nombre: 'Azoteas propias', media: '', archivo: 'assets/video/azotea.mp4', texto: 'Cada unidad del 2° piso suma una azotea propia con parrilla, de 79 a 170 m².' },
+    { nombre: 'Balcones con parrilla', media: '', archivo: 'assets/video/balcon.mp4', texto: 'Las unidades de los pisos 1 y 2 tienen balcón cubierto con parrilla.' },
+    { nombre: 'Cocheras', media: '', archivo: 'assets/img/cocheras.jpg', texto: '26 cocheras en planta baja.' }
+  ]
+};
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ST = { disponible:{t:'Disponible',c:'var(--ok)'}, reservada:{t:'Reservada',c:'var(--res)'}, vendida:{t:'Vendida',c:'var(--sold)'} };
+const P = CONFIG.proyecto, U = CONFIG.unidades;
+// Conexión con Supabase (assets/config.js). Sin datos, la web usa lo escrito en CONFIG.
+const SBC = window.ESSENZA_SUPABASE || {}, SB_ON = !!(SBC.url && SBC.anonKey);
+async function sb(path, opt = {}) {
+  const r = await fetch(`${SBC.url.replace(/\/$/, '')}/rest/v1/${path}`, { ...opt,
+    headers: { apikey: SBC.anonKey, Authorization: `Bearer ${SBC.anonKey}`, 'Content-Type': 'application/json', ...(opt.headers || {}) } });
+  if (!r.ok) throw new Error('Error ' + r.status);
+  return r.status === 204 || r.status === 201 ? null : r.json();
+}
+const setHash = h => { try { history.replaceState(null, '', h); } catch {} };
+const slug = uf => uf.toLowerCase().replace(/[^a-z0-9]+/g, '');
+const tipo = n => n === 1 ? 'Monoambiente' : n + ' ambientes';
+const isVid = s => /\.(mp4|webm|mov)(\?|$)/i.test(s);
+const IMG_ICON = '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 8"/></svg>';
+
+function media(src, label, file, auto) {
+  if (src) return isVid(src)
+    ? `<video src="${esc(src)}" ${auto ? 'autoplay muted loop playsinline' : 'controls playsinline'}></video>`
+    : `<img src="${esc(src)}" alt="${esc(label)}" loading="lazy">`;
+  return `<div class="ph">${IMG_ICON}<b>${esc(label)}</b>${file ? `<small>${esc(file)}</small>` : ''}</div>`;
+}
+const logoHTML = () => P.logo ? `<img src="${esc(P.logo)}" alt="${esc(P.nombre)}">` : `<b class="mark">${esc(P.nombre)}</b><small class="mark" style="font-size:11px">${esc(P.lema.toUpperCase())}</small>`;
+
+/* ---------- Edificio ilustrado (placeholder hasta tener renders) ---------- */
+const LIGHTS = [
+  { sky:['#33405c','#e8a66c'], wall:['#c9bba5','#9c8f7c'], glow:.85, far:'#8a7f86' },
+  { sky:['#0b1020','#283252'], wall:['#4f4a43','#35312c'], glow:1,   far:'#262c40' },
+  { sky:['#7da3c6','#dce7ee'], wall:['#ddd4c6','#b4aa9b'], glow:.35, far:'#a9b9c6' }
+];
+const FLOORS_Y = [ { id:'az', y0:318, y1:400 }, { id:'2', y0:400, y1:550 }, { id:'1', y0:550, y1:700 }, { id:'pb', y0:700, y1:860 } ];
+function scene(i, withZones) {
+  const L = LIGHTS[i % LIGHTS.length];
+  let s = 11 + i; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
+  let far = '';
+  for (let x = -20; x < 1640;) { const w = 70 + rnd() * 120, h = 260 + rnd() * 260; far += `<rect x="${x.toFixed(0)}" y="${(860 - h).toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}"/>`; x += w + 6; }
+  let floors = '';
+  for (const f of [{ y0:400, y1:530 }, { y0:550, y1:680 }]) {
+    let mull = ''; for (let x = 707; x < 955; x += 62) mull += `<line x1="${x}" y1="${f.y0 + 8}" x2="${x}" y2="${f.y1}"/>`;
+    floors += `<rect x="645" y="${f.y0 + 8}" width="310" height="${f.y1 - f.y0 - 8}" fill="url(#gl${i})" opacity="${L.glow}"/>
+      <g stroke="#2a251f" stroke-width="3">${mull}</g>
+      <rect x="590" y="${f.y1}" width="420" height="20" fill="url(#wl${i})"/><rect x="590" y="${f.y1}" width="420" height="3" fill="#fff" opacity=".35"/>
+      <rect x="600" y="${f.y1 - 36}" width="400" height="36" fill="url(#rl${i})"/><rect x="600" y="${f.y1 - 38}" width="400" height="3" fill="#2a251f"/>
+      <use href="#pot" x="625" y="${f.y1}"/><use href="#pot" x="972" y="${f.y1}"/>`;
+  }
+  const zones = withZones ? FLOORS_Y.map(z => `<rect class="zone" data-piso="${z.id}" x="590" y="${z.y0}" width="420" height="${z.y1 - z.y0}"/>`).join('') : '';
+  return `<svg class="fill" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" aria-label="Ilustración del edificio">
+  <defs>
+    <linearGradient id="sk${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${L.sky[0]}"/><stop offset="1" stop-color="${L.sky[1]}"/></linearGradient>
+    <linearGradient id="wl${i}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${L.wall[0]}"/><stop offset="1" stop-color="${L.wall[1]}"/></linearGradient>
+    <linearGradient id="gl${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6d7a3"/><stop offset="1" stop-color="#a8733f"/></linearGradient>
+    <pattern id="rl${i}" width="9" height="36" patternUnits="userSpaceOnUse"><rect width="2.4" height="36" fill="#2a251f"/></pattern>
+    <pattern id="wn${i}" width="44" height="54" patternUnits="userSpaceOnUse"><rect x="10" y="12" width="24" height="30" fill="#f2cf98" opacity="${(L.glow * .45).toFixed(2)}"/></pattern>
+    <g id="tree"><rect x="-7" y="-150" width="14" height="150" fill="#3a2d22"/><circle cx="-40" cy="-190" r="70" fill="#2d3a2a"/><circle cx="45" cy="-200" r="78" fill="#33432f"/><circle cx="0" cy="-260" r="80" fill="#3c4d37"/><circle cx="10" cy="-285" r="44" fill="#4f6347" opacity=".8"/></g>
+    <g id="pot"><rect x="-10" y="-18" width="20" height="18" fill="#2f2a24"/><circle cy="-28" r="16" fill="#41553b"/></g>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#sk${i})"/>
+  <g fill="${L.far}" opacity=".55">${far}</g>
+  <rect x="300" y="470" width="290" height="390" fill="${L.wall[1]}" opacity=".9"/><rect x="300" y="470" width="290" height="390" fill="url(#wn${i})"/>
+  <rect x="1010" y="430" width="320" height="430" fill="${L.wall[1]}" opacity=".85"/><rect x="1010" y="430" width="320" height="430" fill="url(#wn${i})"/>
+  <rect x="620" y="380" width="360" height="480" fill="url(#wl${i})"/>
+  ${floors}
+  <rect x="600" y="380" width="400" height="20" fill="url(#wl${i})"/>
+  <rect x="612" y="350" width="376" height="30" fill="#fff" opacity=".14" stroke="#fff" stroke-opacity=".3"/>
+  <g fill="#2a251f"><rect x="650" y="318" width="220" height="8"/><rect x="660" y="318" width="8" height="32"/><rect x="852" y="318" width="8" height="32"/></g>
+  <rect x="645" y="700" width="310" height="22" fill="#221e19"/>
+  <text x="800" y="716" text-anchor="middle" font-size="14" letter-spacing="7" fill="#d8c3a0">${esc(P.nombre)}</text>
+  <rect x="645" y="722" width="310" height="138" fill="url(#gl${i})" opacity="${L.glow}"/>
+  <rect x="770" y="740" width="60" height="120" fill="#2a251f" opacity=".55"/>
+  <rect x="975" y="380" width="15" height="480" fill="#000" opacity=".12"/>
+  <rect y="860" width="1600" height="60" fill="#6c665d"/><rect y="860" width="1600" height="3" fill="#fff" opacity=".25"/>
+  <rect y="920" width="1600" height="80" fill="#2b2925"/>
+  <use href="#tree" x="160" y="880" transform="translate(160 880) scale(1.4) translate(-160 -880)"/>
+  <use href="#tree" x="440" y="870"/>
+  <use href="#tree" x="1170" y="870"/>
+  <use href="#tree" x="1460" y="885" transform="translate(1460 885) scale(1.3) translate(-1460 -885)"/>
+  ${zones}
+  </svg>`;
+}
+
+/* ---------- Pantallas ---------- */
+let screen = 'splash', vista = 0, piso = '1', introTimer = null;
+const top = $('#top');
+function go(name, opt) {
+  const sv = $('#splashBg video'); if (sv) { if (name === 'splash') sv.play?.().catch(() => {}); else sv.pause(); }
+  closeAll();
+  if (screen === 'intro' && name !== 'intro') stopIntro();
+  screen = name;
+  $$('.screen').forEach(s => s.classList.toggle('on', s.id === name));
+  top.classList.toggle('on', name === 'ext' || name === 'pisos');
+  $('#backWrap').hidden = name !== 'pisos';
+  if (name === 'intro') startIntro();
+  if (name === 'mapa' || name === 'intro') preloadMapaVideo?.();
+  if (name === 'ext') { renderExt(); preloadTransitions(); }
+  if (name === 'pisos') { if (opt) piso = opt; renderFloors(); }
+  const h = { ext:'#edificio', pisos:'#pisos', mapa:'#ubicacion' }[name];
+  if (h && location.hash !== h && !(location.hash.startsWith('#uf-') && name === 'pisos')) setHash(h);
+}
+
+/* Portada */
+$('#splashBg').innerHTML = !CONFIG.portada ? scene(0, false)
+  : isVid(CONFIG.portada) ? `<video class="fill" src="${esc(CONFIG.portada)}" poster="${esc(CONFIG.portadaPoster || '')}" autoplay muted loop playsinline preload="auto"></video>`
+  : media(CONFIG.portada, 'Portada');
+const splashVid = $('#splashBg video');
+if (splashVid) { splashVid.muted = true; splashVid.play?.().catch(() => {}); }
+$('#splashLogo').innerHTML = logoHTML();
+$('#splashTag').textContent = P.cierre[P.cierre.length - 1];
+$('#enter').onclick = () => go('intro');
+
+/* Intro */
+function startIntro() {
+  clearInterval(introTimer);
+  const st = $('#introStage'), cd = $('#cd');
+  let left;
+  if (CONFIG.intro.video) {
+    st.innerHTML = `<video class="fill" src="${esc(CONFIG.intro.video)}" autoplay muted playsinline></video>`;
+    const v = $('video', st);
+    v.onended = () => go('mapa');
+    v.ontimeupdate = () => { cd.textContent = v.duration ? `faltan ${Math.ceil(v.duration - v.currentTime)} s` : ''; };
+    v.play?.().catch(() => {});
+    return;
+  }
+  let blocks = '', s = 3; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
+  for (let y = -40; y < 1040; y += 92) for (let x = -40; x < 1640; x += 92) {
+    const t = rnd();
+    blocks += `<rect x="${x + 8}" y="${y + 8}" width="76" height="76" rx="3" fill="${t < .12 ? '#3b4a33' : t < .5 ? '#5c5348' : '#6d6253'}"/>`;
+    if (t > .7) blocks += `<circle cx="${x + 4}" cy="${y + 20 + rnd() * 50}" r="7" fill="#3f5236"/>`;
+  }
+  st.innerHTML = `<svg class="fill" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice"><g class="aerial">
+    <rect width="1600" height="1000" fill="#2e2a25"/>${blocks}
+    <circle cx="800" cy="500" r="16" fill="none" stroke="#d8c3a0" stroke-width="3"/><circle cx="800" cy="500" r="5" fill="#d8c3a0"/></g>
+    <rect x="560" y="880" width="480" height="64" rx="12" fill="rgba(18,17,14,.75)"/>
+    <text x="800" y="907" text-anchor="middle" fill="#efe8dc" font-size="18" font-family="Inter">Acá va el video de intro (vuelo aéreo)</text>
+    <text x="800" y="930" text-anchor="middle" fill="#b89f78" font-size="15" font-family="monospace">assets/video/intro.mp4</text></svg>`;
+  requestAnimationFrame(() => $('.aerial', st).classList.add('play'));
+  left = 6; cd.textContent = `faltan ${left} s`;
+  introTimer = setInterval(() => { left--; cd.textContent = `faltan ${left} s`; if (left <= 0) go('mapa'); }, 1000);
+}
+function stopIntro() { clearInterval(introTimer); introTimer = null; const v = $('#introStage video'); if (v) v.pause(); }
+$('#skip').onclick = () => go('mapa');
+
+/* Mapa de ubicación: tocar ESSENZA lleva a la fachada */
+// Video de transición del mapa a la fachada (termina en la vista de día)
+const MAPA_VIDEO = '', MAPA_VISTA_FINAL = '';   // video opcional al tocar ESSENZA (vacío = pasa directo)
+let mapaVid = null;
+function toFachada() {
+  if (mapaVid) return;
+  const fin = () => {
+    if (!mapaVid) return;
+    if (MAPA_VISTA_FINAL) { const i = CONFIG.vistas.findIndex(v => v.nombre === MAPA_VISTA_FINAL); if (i >= 0) vista = i; }
+    const v = mapaVid; mapaVid = null;
+    go('ext');
+    setTimeout(() => v.remove(), 900);
+  };
+  if (!MAPA_VIDEO || matchMedia('(prefers-reduced-motion: reduce)').matches) { mapaVid = {}; mapaVid.remove = () => {}; return fin(); }
+  hideTip();
+  const v = mapaVid = document.createElement('video');
+  v.className = 'fill tvid'; v.src = MAPA_VIDEO; v.muted = true; v.playsInline = true; v.preload = 'auto';
+  v.style.zIndex = 5; v.style.cursor = 'pointer'; v.style.pointerEvents = 'auto'; v.style.transition = 'opacity .25s'; v.title = 'Tocá para saltear';
+  $('#mapa').appendChild(v);
+  v.addEventListener('playing', () => v.classList.add('on'), { once: true });
+  v.addEventListener('ended', fin, { once: true });
+  v.addEventListener('error', fin, { once: true });
+  v.addEventListener('click', fin);
+  v.play().catch(fin);
+}
+$('#hotEssenza').addEventListener('click', toFachada);
+$('#hotEssenza').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toFachada(); } });
+// precarga el video cuando se muestra el mapa
+let mapaPre = false;
+function preloadMapaVideo() { if (mapaPre || !MAPA_VIDEO) return; mapaPre = true; const x = document.createElement('video'); x.preload = 'auto'; x.muted = true; x.src = MAPA_VIDEO; x.load(); }
+$('#mapSvg').addEventListener('pointermove', e => {
+  if (e.pointerType === 'touch') return;
+  const c = e.target.closest('.poi');
+  if (c) showTip(e, `<b>${esc(c.dataset.n)}</b>`); else hideTip();
+});
+$('#mapSvg').addEventListener('pointerleave', () => hideTip());
+/* Calles numeradas o con nombre (CONFIG.calles) */
+function renderCalles() {
+  const g = $('#calles'), mob = innerWidth / innerHeight < 1.2; let h = '';
+  for (const c of CONFIG.calles || []) {
+    const P = []; for (let i = 0; i < c.linea.length; i += 2) P.push([c.linea[i], c.linea[i + 1]]);
+    const pts = P.map(p => p.join(',')).join(' ');
+    const segs = P.slice(1).map((p, i) => [P[i], p, Math.hypot(p[0] - P[i][0], p[1] - P[i][1])]);
+    const total = segs.reduce((s, x) => s + x[2], 0);
+    const horiz = Math.abs(P[P.length - 1][0] - P[0][0]) > Math.abs(P[P.length - 1][1] - P[0][1]);
+    let t = c.t ?? 0.22;
+    if (mob && horiz) {   // celular: el mapa se recorta al centro
+      const x0 = P[0][0], x1 = P[P.length - 1][0];
+      t = c.tm ?? Math.min(0.97, Math.max(0.03, (1420 - x0) / (x1 - x0)));
+    }
+    let d = t * total, lx = P[0][0], ly = P[0][1], ang = 0;
+    for (const [a, b, L] of segs) {
+      ang = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
+      if (d <= L) { lx = a[0] + (b[0] - a[0]) * d / L; ly = a[1] + (b[1] - a[1]) * d / L; break; }
+      d -= L; lx = b[0]; ly = b[1];
+    }
+    if (ang > 90) ang -= 180; if (ang <= -90) ang += 180;
+    if (c.nombre) {
+      const off = mob ? (c.lado || 0) : 0;
+      h += `<g class="street"><polyline class="hit" fill="none" points="${pts}"/>
+        <g class="vis" mask="url(#streetMask)"><polyline class="stb" fill="none" points="${pts}"/><polyline class="std" fill="none" points="${pts}"/></g>
+        <g class="lab${mob ? ' m' : ''}" transform="translate(${lx} ${ly}) rotate(${ang.toFixed(2)}) translate(0 ${off})"><rect/><text text-anchor="middle">${esc(c.nombre.toUpperCase())}</text></g></g>`;
+    } else if (CONFIG.mostrarNumeros) {
+      h += `<g class="numst"><polyline class="stn" fill="none" mask="url(#streetMask)" points="${pts}"/>
+        <circle cx="${lx}" cy="${ly}" r="26"/><text x="${lx}" y="${ly + 9}" text-anchor="middle">${c.n}</text></g>`;
+    }
+  }
+  g.innerHTML = h;
+  // tamaño de cada etiqueta según su texto
+  for (const lab of $$('#calles .lab')) {
+    const tx = $('text', lab), r = $('rect', lab), m = lab.classList.contains('m');
+    const w = tx.getComputedTextLength() + (m ? 56 : 40), hh = m ? 60 : 42;
+    r.setAttribute('x', -w / 2); r.setAttribute('y', -hh / 2); r.setAttribute('width', w); r.setAttribute('height', hh); r.setAttribute('rx', hh / 2);
+    tx.setAttribute('y', m ? 10 : 6.5);
+  }
+}
+renderCalles();
+addEventListener('resize', renderCalles);
+// En pantallas táctiles no hay cursor: tocar una calle la muestra u oculta
+$('#mapSvg').addEventListener('click', e => {
+  const g = e.target.closest('.street'); if (!g || e.pointerType === 'mouse') return;
+  const on = !g.classList.contains('on');
+  $$('#mapSvg .street').forEach(x => x.classList.remove('on'));
+  g.classList.toggle('on', on);
+});
+
+
+/* Vistas del edificio */
+let extOrient = '';
+function renderExt() {
+  const base = CONFIG.vistas[vista], stage = $('#extStage');
+  // pantalla vertical (celular) y hay render vertical: se usa ese
+  const v = (innerWidth / innerHeight < 0.9 && base.vertical) ? { ...base, ...base.vertical } : base;
+  extOrient = v === base ? 'h' : 'v';
+  if (v.img) {
+    const zones = (v.zonas || []).map(z => `<polygon class="zone" data-piso="${esc(z.piso)}" points="${z.poly.map(p => p.join(',')).join(' ')}"/>`).join('');
+    stage.innerHTML = `<svg class="fill" viewBox="0 0 ${v.w} ${v.h}" preserveAspectRatio="xMidYMid slice"><image href="${esc(v.img)}" width="${v.w}" height="${v.h}"/>${zones}</svg>`;
+  } else stage.innerHTML = scene(vista, true);
+  $('#vName').textContent = `${v.nombre}  ·  ${vista + 1}/${CONFIG.vistas.length}${v.img ? '' : '  ·  falta render'}`;
+}
+let busy = false;
+// al girar el celular o cambiar el tamaño, cambia de render si hace falta
+addEventListener('resize', () => {
+  if (screen !== 'ext' || busy) return;
+  const want = (innerWidth / innerHeight < 0.9 && CONFIG.vistas[vista].vertical) ? 'v' : 'h';
+  if (want !== extOrient) renderExt();
+});
+function changeVista(d) {
+  if (busy) return;
+  const n = CONFIG.vistas.length, from = CONFIG.vistas[vista];
+  const next = (vista + d + n) % n;
+  // Con dos vistas, ida y vuelta usan el video de la vista de origen
+  const src = (d > 0 || n === 2) ? from.transicion : '';
+  if (src) {
+    busy = true;
+    const v = document.createElement('video');
+    v.className = 'fill tvid'; v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = src;
+    $('#ext').insertBefore(v, $('#extStage').nextSibling);
+    const done = () => { vista = next; renderExt(); requestAnimationFrame(() => { v.remove(); busy = false; }); };
+    v.addEventListener('playing', () => v.classList.add('on'), { once: true });
+    v.addEventListener('ended', done, { once: true });
+    v.addEventListener('error', done, { once: true });
+    v.play().catch(done);
+    hideTip();
+    return;
+  }
+  const stage = $('#extStage');
+  stage.classList.add('fade');
+  setTimeout(() => { vista = next; renderExt(); stage.classList.remove('fade'); }, 380);
+}
+// Precarga los videos de transición al entrar al edificio
+let preloaded = false;
+function preloadTransitions() {
+  if (preloaded) return; preloaded = true;
+  CONFIG.vistas.forEach(v => { if (v.transicion) { const x = document.createElement('video'); x.preload = 'auto'; x.muted = true; x.src = v.transicion; x.load(); } });
+}
+$('#vPrev').onclick = () => changeVista(-1);
+$('#vNext').onclick = () => changeVista(1);
+$('#toFloors').onclick = () => go('pisos');
+$('#backBtn').onclick = () => go('ext');
+
+const tip = $('#tip');
+function showTip(e, html) { tip.innerHTML = html; tip.classList.add('on'); const x = Math.min(e.clientX + 16, innerWidth - tip.offsetWidth - 10), y = Math.min(e.clientY + 16, innerHeight - tip.offsetHeight - 10); tip.style.left = x + 'px'; tip.style.top = y + 'px'; }
+const hideTip = () => tip.classList.remove('on');
+const floorOf = id => CONFIG.pisos.find(p => p.id === id);
+$('#extStage').addEventListener('pointermove', e => {
+  const z = e.target.closest('.zone'); if (!z || e.pointerType === 'touch') return hideTip();
+  const id = z.dataset.piso, f = floorOf(id), us = U.filter(u => u.piso === id), d = us.filter(u => u.estado === 'disponible').length;
+  showTip(e, `<b>${esc(f ? f.nombre : id)}</b>${us.length ? `<span class="dot" style="--c:var(--ok)"></span>${d} de ${us.length} disponibles` : esc(f ? floorNote(f) : '')}`);
+});
+$('#extStage').addEventListener('pointerleave', hideTip);
+$('#extStage').addEventListener('click', e => { const z = e.target.closest('.zone'); if (z) { hideTip(); go('pisos', z.dataset.piso); } });
+
+/* ---------- Plantas ---------- */
+const PL = CONFIG.planta;
+U.forEach(u => { u.tot = Math.round((u.cub + u.semi) * 10) / 10; });
+const m2 = n => String(n.toFixed(1)).replace('.', ',') + ' m²';
+const banosTxt = u => u.banos + (u.toilette ? ' + toilette' : '');
+const floorNote = f => f.nota || '';
+// Unidades que se dibujan en un piso: las propias del piso y las azoteas propias
+function onFloor(fid) {
+  const r = [];
+  for (const u of U) {
+    if (u.piso === fid) r.push({ u, polys: u.polys, c: u.c });
+    if (u.terraza && u.terraza.piso === fid) r.push({ u, polys: u.terraza.polys, c: u.terraza.c, terr: true });
+  }
+  return r;
+}
+// Encuadre: completo (16:9, con el entorno) o recortado al edificio (celular y miniatura)
+function planVB(crop) {
+  return crop ? [PL.ox - 0.6, PL.oy - 0.6, PL.bw + 1.2, PL.bh + 3] : PL.view.slice();
+}
+function planSVG(fid, o = {}) {
+  const f = floorOf(fid), vb = planVB(o.crop);
+  const k = o.k || vb[2] / 800;            // metros por píxel en pantalla
+  const pts = a => a.map(q => q.join(',')).join(' ');
+  let out = `<svg class="plansvg" viewBox="${vb.join(' ')}" preserveAspectRatio="xMidYMid ${o.fill ? 'slice' : 'meet'}" role="img" aria-label="Planta ${esc(f.nombre)}">
+    <rect x="0" y="0" width="${PL.W}" height="${PL.H}" fill="#191713"/>`;
+  if (f.planta) out += `<image href="${esc(f.planta)}" x="0" y="0" width="${PL.W}" height="${PL.H}" preserveAspectRatio="none" opacity="${o.mini ? (f.render ? .7 : .45) : (f.render ? 1 : .9)}"/>`;
+  out += `<g transform="translate(${PL.ox} ${PL.oy})">`;
+  for (const it of onFloor(fid)) {
+    const u = it.u, st = ST[u.estado], [cx, cy] = it.c;
+    const cls = o.hi ? (o.hi === u.uf ? 'hi' : 'dim') : '';
+    const lbl = it.terr ? 'Azotea ' + u.uf : u.uf;
+    out += `<g class="u ${cls}" data-uf="${esc(u.uf)}" style="--c:${st.c}" tabindex="${o.mini ? -1 : 0}" role="button" aria-label="Unidad ${esc(u.uf)}, ${st.t}">
+      ${it.polys.map(pl => `<polygon class="uo" points="${pts(pl)}"/>`).join('')}
+      <circle cx="${cx}" cy="${cy - 9 * k}" r="${(o.mini ? 5 : 8) * k}" fill="${st.c}" stroke="#16140f" stroke-width="${2 * k}"/>
+      ${o.mini ? '' : `<text class="ul" x="${cx}" y="${cy + 12 * k}" style="font-size:${14 * k}px;stroke-width:${4 * k}px">${esc(lbl)}</text>`}</g>`;
+  }
+  out += '</g>';
+  if (!o.mini && !f.render && o.crop) {
+    const sy = o.crop ? PL.oy + PL.bh + 1.6 : PL.view[1] + PL.view[3] - 0.8;
+    out += `<text class="street" x="${PL.ox + PL.bw / 2}" y="${sy}" text-anchor="middle" style="font-size:${12 * k}px;letter-spacing:${3 * k}px">${esc(P.calle)}</text>`;
+  }
+  return out + '</svg>';
+}
+const planBox = $('#planBox');
+
+function renderPlan() {
+  const bw = planBox.clientWidth || 800, bh = planBox.clientHeight || 600;
+  // Horizontal: la imagen ocupa toda la pantalla. Vertical (celular): se ve el edificio entero.
+  const crop = bw / bh < 1.25, vb = planVB(crop), fill = !crop;
+  const sc = fill ? Math.max(bw / vb[2], bh / vb[3]) : Math.min(bw / vb[2], bh / vb[3]);
+  planBox.innerHTML = planSVG(piso, { k: 1 / sc, crop, fill });
+  const f = floorOf(piso), us = U.filter(u => u.piso === piso), d = us.filter(u => u.estado === 'disponible').length;
+  $('#fTitle').innerHTML = `${esc(f.nombre)}<small>${us.length ? `${d} de ${us.length} unidades disponibles` : esc(floorNote(f))}</small>`;
+}
+function renderFloors() {
+  $('#floors').innerHTML = '<h3>Pisos</h3>' + CONFIG.pisos.map(f => {
+    const d = U.filter(u => u.piso === f.id && u.estado === 'disponible').length;
+    return `<button data-f="${esc(f.id)}" class="${f.id === piso ? 'on' : ''}" aria-pressed="${f.id === piso}">${esc(f.corto)}${d ? `<small>●${d}</small>` : ''}</button>`;
+  }).join('');
+  renderPlan();
+}
+// Cambio de piso con una transición corta: la planta sale, aparece el número de piso y entra la nueva
+let floorBusy = false, floorNext = null;
+function changeFloor(id) {
+  if (floorBusy) { floorNext = id; return; }
+  if (id === piso) return;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const up = CONFIG.pisos.findIndex(f => f.id === id) < CONFIG.pisos.findIndex(f => f.id === piso);
+  if (reduce) { piso = id; return renderFloors(); }
+  floorBusy = true; hideTip();
+  const pb = planBox, f = floorOf(id), badge = $('#floorBadge');
+  $$('#floors button').forEach(b => { b.classList.toggle('on', b.dataset.f === id); b.setAttribute('aria-pressed', b.dataset.f === id); });
+  pb.style.setProperty('--dy', up ? '28px' : '-28px');
+  pb.classList.add('out'); $('#fTitle').classList.add('out');
+  badge.innerHTML = `<small>${up ? 'Subiendo a' : 'Bajando a'}</small>${esc(f.nombre)}`;
+  badge.classList.add('on');
+  setTimeout(() => {
+    piso = id; renderFloors();
+    pb.style.setProperty('--dy', up ? '-28px' : '28px');
+    pb.classList.add('in'); pb.classList.remove('out');
+    void pb.offsetWidth;
+    pb.classList.remove('in'); $('#fTitle').classList.remove('out');
+    setTimeout(() => { badge.classList.remove('on'); floorBusy = false; if (floorNext && floorNext !== piso) { const n = floorNext; floorNext = null; changeFloor(n); } else floorNext = null; }, 380);
+  }, 520);
+}
+$('#floors').addEventListener('click', e => { const b = e.target.closest('button'); if (b) changeFloor(b.dataset.f); });
+const ro = new ResizeObserver(() => { if (screen === 'pisos') renderPlan(); });
+ro.observe(planBox);
+planBox.addEventListener('pointermove', e => {
+  const g = e.target.closest('.u'); if (!g || e.pointerType === 'touch') return hideTip();
+  const u = U.find(x => x.uf === g.dataset.uf), st = ST[u.estado];
+  showTip(e, `<b>Unidad ${esc(u.uf)}</b><span class="dot" style="--c:${st.c}"></span>${st.t}<br>${tipo(u.amb)} · ${m2(u.tot)}`);
+});
+planBox.addEventListener('pointerleave', hideTip);
+planBox.addEventListener('click', e => { const g = e.target.closest('.u'); if (g) { hideTip(); openUnit(g.dataset.uf); } });
+planBox.addEventListener('keydown', e => { const g = e.target.closest('.u'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openUnit(g.dataset.uf); } });
+
+/* ---------- Overlays ---------- */
+let stack = [];
+function openOv(id) { const el = $('#' + id); if (!el.classList.contains('on')) { el.classList.add('on'); stack.push(id); } closeSearch(); closeMenu(); }
+function closeOv(id) { $('#' + id).classList.remove('on'); stack = stack.filter(x => x !== id); $$('#' + id + ' video').forEach(v => v.pause()); if (id === 'unit' && location.hash.startsWith('#uf-')) setHash('#pisos'); }
+function closeAll() { [...stack].forEach(closeOv); closeSearch(); closeMenu(); hideTip(); }
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-close]'); if (c) closeOv(c.closest('.ov').id);
+  const o = e.target.closest('[data-open]'); if (o) openSection(o.dataset.open);
+  const g = e.target.closest('[data-go]'); if (g) go(g.dataset.go);
+  if (e.target.classList.contains('ov')) closeOv(e.target.id);
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { if (stack.length) closeOv(stack[stack.length - 1]); else { closeSearch(); closeMenu(); } }
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+    const d = e.key === 'ArrowRight' ? 1 : -1, last = stack[stack.length - 1];
+    if (last === 'gal') step($('#gCar'), d); else if (last === 'unit') step($('#uMedia .car'), d); else if (!last && screen === 'ext') changeVista(d);
+  }
+});
+function openSection(id) {
+  if (id === 'about') renderAbout();
+  if (id === 'gal') renderGal(); if (id === 'amen') renderAmen(0); if (id === 'map') renderMap(); if (id === 'contact') prepContact();
+  openOv(id);
+}
+
+/* Carrusel genérico */
+function step(car, d) { if (!car) return; const w = car.clientWidth, i = Math.round(car.scrollLeft / w); car.scrollTo({ left: (i + d) * w, behavior: 'smooth' }); }
+function counter(car, lbl) { const upd = () => { const n = car.children.length, i = Math.round(car.scrollLeft / Math.max(1, car.clientWidth)); lbl.textContent = n ? `${Math.min(i + 1, n)} / ${n}` : ''; }; car.onscroll = upd; upd(); }
+
+/* Unidad */
+let curU = null, curTab = 'galeria';
+function unitMedia(u, t) {
+  const k = slug(u.uf);
+  if (t === 'galeria') { const g = u.galeria && u.galeria.length ? u.galeria : ['', '', '']; return g.map((s, i) => media(s, `Render interior ${i + 1} · UF ${u.uf}`, `assets/img/${k}-${i + 1}.jpg`)); }
+  if (t === 'plano3d') return [media(u.plano3d, `Plano 3D · UF ${u.uf}`, `assets/img/${k}-plano3d.jpg`)];
+  return [media(u.plano2d, `Plano 2D · UF ${u.uf}`, `assets/img/${k}-plano2d.png`)];
+}
+function renderUMedia() {
+  $('#uMedia').innerHTML = `<div class="car">${unitMedia(curU, curTab).map(m => `<div>${m}</div>`).join('')}</div>`;
+  $$('#uTabs button').forEach(b => b.classList.toggle('on', b.dataset.t === curTab));
+  counter($('#uMedia .car'), $('#uCount'));
+}
+$('#uTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { curTab = b.dataset.t; renderUMedia(); } });
+$('#uPrev').onclick = () => step($('#uMedia .car'), -1);
+$('#uNext').onclick = () => step($('#uMedia .car'), 1);
+function openUnit(uf) {
+  const u = U.find(x => x.uf === uf); if (!u) return;
+  curU = u; curTab = 'galeria';
+  const st = ST[u.estado], f = floorOf(u.piso);
+  $('#uTitle').textContent = 'Unidad ' + u.uf;
+  const b = $('#uBadge'); b.textContent = st.t; b.style.setProperty('--c', st.c);
+  $('#uInfo').innerHTML = `
+    <div class="cover">${media(u.galeria?.[0], 'Imagen principal', `assets/img/${slug(u.uf)}-1.jpg`)}</div>
+    <div class="acts"><button class="btn btn-ghost" id="uShare"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Compartir</button>
+      <button class="btn btn-sand" id="uContact" ${u.estado === 'vendida' ? 'disabled style="opacity:.5"' : ''}>Consultar</button></div>
+    <div class="card kv"><div><span>Tipología</span><b>${tipo(u.amb)}</b></div><div><span>Orientación</span><b>${esc(u.orient)}</b></div><div><span>Piso</span><b>${esc(f.nombre)}</b></div></div>
+    <div class="card"><h4>Ambientes</h4><div class="rows"><div><span>Dormitorios</span><b>${u.dorm}</b></div><div><span>Baños</span><b>${banosTxt(u)}</b></div></div></div>
+    <div class="card"><h4>Superficies</h4><div class="rows"><div><span>Cubierta</span><b>${m2(u.cub)}</b></div>${u.semi ? `<div><span>Semicubierta (balcón)</span><b>${m2(u.semi)}</b></div>` : ''}<div><span>Total</span><b>${m2(u.tot)}</b></div>${u.desc ? `<div><span>${esc(u.descTipo)}</span><b>${m2(u.desc)}</b></div>` : ''}</div></div>
+    <div class="card"><h4>Ubicación en planta</h4><div class="mini">${planSVG(u.piso, { mini: true, crop: true, hi: u.uf, k: (PL.bw + 1.2) / 360 })}</div></div>
+    <p class="sample">Superficies calculadas sobre el anteproyecto; a confirmar con el estudio.</p>`;
+  $('#uShare').onclick = async () => {
+    const url = location.href.split('#')[0] + '#uf-' + slug(u.uf);
+    try { await navigator.clipboard.writeText(url); toast('Link de la unidad copiado'); } catch { toast(url); }
+  };
+  $('#uContact').onclick = () => { openSection('contact'); contactUF = u.uf; $('#cMsg').value = `Hola, me interesa la unidad ${u.uf} de ${P.nombre} (${tipo(u.amb)}, ${m2(u.tot)}). ¿Me pasan más información?`; };
+  renderUMedia();
+  if (screen !== 'pisos' || piso !== u.piso) go('pisos', u.piso);
+  setHash('#uf-' + slug(u.uf));
+  openOv('unit');
+}
+
+/* El proyecto */
+function renderAbout() {
+  $('#abImg').innerHTML = `<div class="fill">${CONFIG.proyecto.imagenProyecto ? media(P.imagenProyecto, 'El proyecto') : scene(1, false)}</div>`;
+  $('#abText').innerHTML = `<h3>${esc(P.lema)}</h3><p class="sub">${esc(P.direccion)} · ${esc(P.localidad)}</p>`
+    + P.descripcion.map(t => `<p>${esc(t)}</p>`).join('')
+    + `<div class="end">${esc(P.cierre[0])}<b>${esc(P.cierre[1])}</b></div>`
+    + `<div class="cta"><button class="btn btn-sand" data-go="pisos">Ver unidades</button><button class="btn btn-ghost" data-open="contact">Consultar</button></div>`;
+}
+
+/* Galería */
+function renderGal() {
+  $('#gCar').innerHTML = CONFIG.galeria.map((g, i) => `<div>${media(g.img, g.titulo, `assets/img/galeria-${i + 1}.jpg`)}</div>`).join('');
+  $('#gCar').scrollLeft = 0; counter($('#gCar'), $('#gCount'));
+}
+$('#gPrev').onclick = () => step($('#gCar'), -1);
+$('#gNext').onclick = () => step($('#gCar'), 1);
+
+/* Amenities */
+function renderAmen(i) {
+  const a = CONFIG.amenities[i];
+  $('#aChips').innerHTML = CONFIG.amenities.map((x, j) => `<button data-a="${j}" class="${j === i ? 'on' : ''}">${esc(x.nombre)}</button>`).join('');
+  $('#aStage').innerHTML = `<div class="fill">${media(a.media, 'Video o render · ' + a.nombre, a.archivo, true)}</div>`;
+  $('#aCap').textContent = a.texto;
+}
+$('#aChips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) renderAmen(+b.dataset.a); });
+
+/* Ubicación */
+function renderMap() {
+  const q = encodeURIComponent(P.mapa || `${P.direccion}, ${P.localidad}`);
+  $('#mAddr').textContent = `${P.direccion} · ${P.localidad}`;
+  $('#mLink').href = `https://www.google.com/maps/search/?api=1&query=${q}`;
+  const sandbox = /claude|anthropic/i.test(location.hostname) || location.protocol === 'file:';
+  $('#mapWrap').innerHTML = sandbox
+    ? `<div class="ph" style="border-radius:0"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.3-7-12a7 7 0 0 1 14 0c0 5.7-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg><b>El mapa de Google aparece al publicarlo en el dominio propio</b><small>${esc(P.direccion)}</small></div>`
+    : `<iframe src="https://www.google.com/maps?q=${q}&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Mapa"></iframe>`;
+}
+
+/* Contacto: guarda la consulta en el panel (si está conectado) y ofrece WhatsApp o mail */
+let contactUF = '';
+function prepContact() { contactUF = ''; $('#cform [type=submit]').disabled = false; $('#cOut').hidden = true; $('#cErr').hidden = true; if (!$('#cMsg').value) $('#cMsg').value = `Hola, quiero recibir información sobre ${P.nombre}.`; }
+$('#cform').addEventListener('submit', async e => {
+  e.preventDefault();
+  const v = id => $('#' + id).value.trim();
+  const err = $('#cErr'), btn = $('#cform [type=submit]');
+  if (!v('cNom') || (!v('cTel') && !v('cMail'))) { err.textContent = 'Completá tu nombre y un teléfono o email.'; err.hidden = false; return; }
+  if (v('cMail') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('cMail'))) { err.textContent = 'Revisá el email.'; err.hidden = false; return; }
+  err.hidden = true;
+  let saved = false;
+  if (SB_ON) {
+    btn.disabled = true;
+    try {
+      await sb('consultas', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({
+        nombre: v('cNom').slice(0, 120), apellido: v('cApe').slice(0, 120), telefono: v('cTel').slice(0, 40),
+        email: v('cMail').slice(0, 160), mensaje: v('cMsg').slice(0, 2000), uf: contactUF }) });
+      saved = true;
+    } catch (x) { /* si falla, igual se ofrecen WhatsApp y mail */ }
+    btn.disabled = saved;   // evita mandar la misma consulta dos veces
+  }
+  const txt = `${v('cMsg')}\n\n${v('cNom')} ${v('cApe')}${v('cTel') ? ' · ' + v('cTel') : ''}${v('cMail') ? ' · ' + v('cMail') : ''}`;
+  const out = $('#cOut');
+  out.hidden = false;
+  const wa = `https://wa.me/${P.whatsapp}?text=${encodeURIComponent(txt)}`;
+  const ml = `mailto:${P.email}?subject=${encodeURIComponent('Consulta ' + P.nombre)}&body=${encodeURIComponent(txt)}`;
+  const links = `${P.whatsapp ? `<a class="btn btn-sand" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}${P.email ? `<a class="btn btn-ghost" href="${esc(ml)}">Email</a>` : ''}`;
+  if (saved) out.innerHTML = `<div class="sent"><b>¡Gracias! Recibimos tu consulta.</b><span>Te vamos a contactar a la brevedad.${links ? ' Si querés, también podés escribirnos directo:' : ''}</span>${links ? `<div class="acts">${links}</div>` : ''}</div>`;
+  else if (links) out.innerHTML = `<div class="sent"><b>Tu consulta está lista.</b><span>Elegí por dónde mandarla:</span><div class="acts">${links}</div>${P.email ? `<span class="sample">${esc(P.email)}</span>` : ''}</div>`;
+  else out.innerHTML = '<div class="sent"><b>Vista previa</b><span>Todavía no están cargados el WhatsApp ni el email de ventas, así que la consulta no se envía.</span></div>';
+});
+
+/* Buscador */
+const sups = U.map(u => u.tot), sMin = Math.floor(Math.min(...sups)), sMax = Math.ceil(Math.max(...sups));
+const opts = (el, first, vals) => { el.innerHTML = `<option value="">${first}</option>` + vals.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join(''); };
+opts($('#fTip'), 'Todas', [...new Set(U.map(u => u.amb))].sort().map(n => [n, tipo(n)]));
+opts($('#fOri'), 'Todas', [...new Set(U.map(u => u.orient))].map(o => [o, o]));
+opts($('#fPiso'), 'Todos', CONFIG.pisos.filter(f => U.some(u => u.piso === f.id)).map(f => [f.id, f.nombre]));
+opts($('#fDorm'), 'Todos', [...new Set(U.map(u => u.dorm))].sort().map(n => [n, n === 0 ? 'Sin dormitorio' : n]));
+for (const r of [$('#supMin'), $('#supMax')]) { r.min = sMin; r.max = sMax; r.step = 1; }
+$('#supMin').value = sMin; $('#supMax').value = sMax;
+function filter() {
+  let a = +$('#supMin').value, b = +$('#supMax').value;
+  if (a > b) { [a, b] = [b, a]; }
+  $('#supLbl').textContent = `Superficie: ${a} – ${b} m²`;
+  const span = Math.max(1, sMax - sMin);
+  $('#supSel').style.left = ((a - sMin) / span * 100) + '%'; $('#supSel').style.right = (100 - (b - sMin) / span * 100) + '%';
+  const tp = $('#fTip').value, or = $('#fOri').value, pi = $('#fPiso').value, dr = $('#fDorm').value, disp = $('#fDisp').checked;
+  const r = U.filter(u => (!tp || u.amb == tp) && (!or || u.orient === or) && (!pi || u.piso === pi) && (dr === '' || u.dorm == dr) && u.tot >= a && u.tot <= b && (!disp || u.estado === 'disponible'));
+  $('#rCount').textContent = r.length === 1 ? '1 unidad' : `${r.length} unidades`;
+  $('#results').innerHTML = r.length ? r.map(u => `<button data-uf="${esc(u.uf)}"><i class="dot" style="--c:${ST[u.estado].c}"></i><span><b>UF ${esc(u.uf)}</b> · ${esc(floorOf(u.piso).nombre)}<br>${tipo(u.amb)} · ${esc(u.orient)}</span><b>${m2(u.tot)}</b></button>`).join('')
+    : '<p style="padding:12px;color:var(--mute);margin:0">No hay unidades con esos filtros.</p>';
+}
+$$('#search select, #search input').forEach(el => el.addEventListener('input', filter));
+$('#results').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { closeSearch(); openUnit(b.dataset.uf); } });
+function closeSearch() { $('#search').classList.remove('on'); $('#searchBtn').setAttribute('aria-expanded', 'false'); }
+$('#searchBtn').onclick = e => { e.stopPropagation(); const on = !$('#search').classList.contains('on'); closeSearch(); if (on) { $('#search').classList.add('on'); $('#searchBtn').setAttribute('aria-expanded', 'true'); filter(); } };
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#search,#searchBtn')) closeSearch(); });
+
+/* Menú */
+function closeMenu() { $('#drawer').classList.remove('on'); $('#scrim').classList.remove('on'); }
+$('#menuBtn').onclick = () => { $('#drawer').classList.add('on'); $('#scrim').classList.add('on'); };
+$('#scrim').onclick = closeMenu;
+$('#dAddr').textContent = `${P.direccion} · ${P.localidad.split(',')[0]}`;
+$('#dFoot').textContent = P.lema;
+
+/* Pantalla completa y avisos */
+$('#fsBtn').onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => toast('Pantalla completa no disponible acá')); } catch { toast('Pantalla completa no disponible acá'); } };
+let tt; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2600); }
+
+/* Links directos: #edificio, #pisos, #uf-1a */
+function route() {
+  const h = location.hash.slice(1);
+  if (h.startsWith('uf-')) { const u = U.find(x => slug(x.uf) === h.slice(3)); if (u) return openUnit(u.uf); }
+  if (h === 'proyecto') { go('ext'); return openSection('about'); }
+  if (h === 'pisos') return go('pisos');
+  if (h === 'edificio') return go('ext');
+  if (h === 'ubicacion') return go('mapa');
+}
+addEventListener('hashchange', route);
+route();
+
+/* Estados y contacto actualizados desde el panel /admin */
+async function loadRemote() {
+  if (!SB_ON) return;
+  try {
+    const [us, aj] = await Promise.all([sb('unidades?select=uf,estado'), sb('ajustes?select=whatsapp,email&id=eq.1')]);
+    for (const r of us) { const u = U.find(x => x.uf === r.uf); if (u && ST[r.estado]) u.estado = r.estado; }
+    if (aj[0]) { P.whatsapp = String(aj[0].whatsapp || '').replace(/\D/g, ''); P.email = aj[0].email || ''; }
+    if (screen === 'pisos') renderFloors();
+    if ($('#search').classList.contains('on')) filter();
+    if (curU && $('#unit').classList.contains('on')) { const t = curTab; openUnit(curU.uf); curTab = t; renderUMedia(); }
+  } catch (e) { /* sin conexión: quedan los datos de CONFIG */ }
+}
+loadRemote();
+}
+</script>
+</body>
+</html>

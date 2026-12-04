@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>ESSENZA · Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE  herramienta de trabajo para el equipo de ventas: clara, rápida, sin adornos
+   IDEA   el tablero de disponibilidad de una sala de ventas
+   PICTURE la grilla de unidades por piso con su estado en color
+   COLOUR mismo negro cálido y arena de la web; salvia, ámbar y terracota para los estados
+   TYPE   Jost para la marca, Inter para datos
+   LAYOUT barra arriba con pestañas; contenido en una columna de hasta 1100px; en celular todo apilado */
+:root{color-scheme:dark;--bg:#12110e;--bg2:#1b1915;--ink:#efe8dc;--mute:#a9a093;--line:rgba(233,220,198,.16);--sand:#d8c3a0;--ok:#8fb88a;--res:#d9a54c;--sold:#c9634f;--r:12px}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--sand);outline-offset:2px}
+.mark{font-family:Jost,sans-serif;font-weight:300;letter-spacing:.3em}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-weight:500}
+.btn:hover{background:rgba(255,255,255,.1)}
+.btn-sand{background:var(--sand);color:#1b1610;border-color:var(--sand)}
+.btn-sand:hover{background:#e6d4b4}
+.btn:disabled{opacity:.5;cursor:default}
+input[type=text],input[type=email],input[type=password],input[type=tel]{width:100%;min-height:46px;font-size:16px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+label{display:grid;gap:6px;font-size:13px;color:var(--mute)}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(16px,4vw)}
+.banner{background:rgba(217,165,76,.14);border-bottom:1px solid rgba(217,165,76,.4);color:#f0d9ac;font-size:14px;padding:10px max(16px,4vw);text-align:center}
+/* login */
+#login{min-height:100vh;display:grid;place-items:center;padding:24px}
+#login form{width:min(380px,100%);padding:32px 28px;display:grid;gap:16px}
+#login .logo{text-align:center;margin-bottom:6px}
+#login .logo b{display:block;font-size:28px}
+#login .logo small{color:var(--mute)}
+.err{color:var(--sold);font-size:14px;margin:0}
+/* panel */
+header.top{position:sticky;top:0;z-index:5;background:rgba(18,17,14,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:16px;min-height:64px;flex-wrap:wrap}
+header.top .brand{font-size:20px;margin-right:auto}
+header.top .who{color:var(--mute);font-size:13px}
+nav.tabs{display:flex;gap:6px;overflow-x:auto}
+nav.tabs button{min-height:44px;padding:0 16px;border-radius:10px;border:0;background:none;color:var(--mute);font-weight:500;white-space:nowrap}
+nav.tabs button.on{background:rgba(216,195,160,.16);color:var(--ink)}
+nav.tabs .n{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:10px;background:var(--sand);color:#1b1610;font-size:12px;font-weight:600}
+main{padding:28px 0 60px}
+h1{font:300 clamp(28px,4vw,38px)/1.1 Jost,sans-serif;margin:0 0 6px}
+.sub{color:var(--mute);margin:0 0 22px}
+/* resumen */
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:22px}
+.sum div{padding:14px 16px}
+.sum b{display:block;font:300 34px/1 Jost,sans-serif;margin-bottom:4px}
+.sum span{color:var(--mute);font-size:13px}
+/* unidades */
+.floor{margin-bottom:22px}
+.floor h2{font:500 15px Inter,sans-serif;color:var(--mute);margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.unit{padding:14px;display:grid;gap:10px;border-left:4px solid var(--c)}
+.unit .t{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.unit .t b{font-size:18px;font-weight:600}
+.unit .t span{color:var(--mute);font-size:12px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{min-height:40px;border:0;background:none;color:var(--mute);font-size:13px;font-weight:500;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:color-mix(in srgb,var(--c) 28%,transparent);color:var(--ink)}
+.seg button:disabled{opacity:.5}
+/* consultas */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.filters button{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--mute);font-size:13px}
+.filters button.on{background:var(--sand);color:#1b1610;border-color:var(--sand)}
+.q{padding:16px 18px;display:grid;gap:8px;margin-bottom:10px}
+.q.done{opacity:.6}
+.q .h{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
+.q .h b{font-size:16px}
+.q .h .uf{font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:rgba(216,195,160,.18);color:var(--sand)}
+.q .h time{color:var(--mute);font-size:13px;margin-left:auto}
+.q p{margin:0;white-space:pre-wrap;color:#ddd5c8}
+.q .c{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.q .c a{color:var(--ink)}
+.q .c .sp{flex:1}
+.empty{padding:40px 20px;text-align:center;color:var(--mute)}
+/* contacto */
+.form{padding:22px;display:grid;gap:16px;max-width:560px}
+.hint{font-size:13px;color:var(--mute);margin:0}
+.hint a{color:var(--sand)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;transition:.3s;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 18px;pointer-events:none;z-index:20}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.confirm{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--mute)}
+@media (max-width:600px){.sum b{font-size:28px}.q .h time{margin-left:0;width:100%}header.top .who{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="banner" id="demo" hidden>Modo demostración: el panel todavía no está conectado a Supabase, así que los cambios no se guardan. Completá <code>assets/config.js</code>.</div>
+
+<section id="login" hidden>
+  <form class="card" id="loginForm" novalidate>
+    <div class="logo"><b class="mark">ESSENZA</b><small>Panel de administración</small></div>
+    <label>Email<input type="email" id="lEmail" autocomplete="username" required></label>
+    <label>Contraseña<input type="password" id="lPass" autocomplete="current-password" required></label>
+    <p class="err" id="lErr" hidden></p>
+    <button class="btn btn-sand" type="submit" id="lBtn">Ingresar</button>
+  </form>
+</section>
+
+<div id="app" hidden>
+  <header class="top"><div class="wrap">
+    <span class="brand mark">ESSENZA</span>
+    <nav class="tabs" id="tabs">
+      <button data-t="unidades" class="on">Unidades</button>
+      <button data-t="consultas">Consultas<span class="n" id="nNew" hidden></span></button>
+      <button data-t="contacto">Contacto</button>
+    </nav>
+    <span class="who" id="who"></span>
+    <button class="btn" id="logout">Salir</button>
+  </div></header>
+
+  <main class="wrap">
+    <section id="t-unidades">
+      <h1>Disponibilidad</h1>
+      <p class="sub">Tocá el estado de cada unidad. El cambio se guarda al instante y se ve en la web.</p>
+      <div class="sum" id="sum"></div>
+      <div id="floors"></div>
+    </section>
+
+    <section id="t-consultas" hidden>
+      <h1>Consultas</h1>
+      <p class="sub">Lo que la gente envía desde el formulario de la web.</p>
+      <div class="filters" id="qf"><button data-f="nuevas" class="on">Sin atender</button><button data-f="todas">Todas</button></div>
+      <div id="qlist"></div>
+    </section>
+
+    <section id="t-contacto" hidden>
+      <h1>Contacto</h1>
+      <p class="sub">Adónde se mandan las consultas desde la web.</p>
+      <form class="card form" id="cForm" novalidate>
+        <label>WhatsApp de ventas<input type="tel" id="cWa" inputmode="tel" placeholder="54 9 11 1234 5678"></label>
+        <p class="hint" id="cWaHint">Con código de país y de área, sin el 0 ni el 15. Ej: 54 9 11 1234 5678.</p>
+        <label>Email de ventas<input type="email" id="cMail" placeholder="ventas@essenza.com.ar"></label>
+        <p class="err" id="cErr" hidden></p>
+        <div><button class="btn btn-sand" type="submit" id="cBtn">Guardar</button></div>
+      </form>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="assets/config.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SB = window.ESSENZA_SUPABASE || {};
+const LIVE = !!(SB.url && SB.anonKey);
+const BASE = (SB.url || '').replace(/\/$/, '');
+const ST = { disponible:{t:'Disponible',c:'var(--ok)'}, reservada:{t:'Reservada',c:'var(--res)'}, vendida:{t:'Vendida',c:'var(--sold)'} };
+const PISO = uf => uf.startsWith('PB') ? 'Planta baja' : uf.startsWith('1') ? 'Piso 1' : 'Piso 2';
+
+/* ---------- Sesión ---------- */
+const store = { get(){ try { return JSON.parse(sessionStorage.getItem('essenza-admin') || 'null'); } catch { return null; } },
+                set(v){ try { v ? sessionStorage.setItem('essenza-admin', JSON.stringify(v)) : sessionStorage.removeItem('essenza-admin'); } catch {} } };
+let session = null;
+async function auth(path, body) {
+  const r = await fetch(`${BASE}/auth/v1/${path}`, { method:'POST', headers:{ apikey:SB.anonKey, 'Content-Type':'application/json' }, body:JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error_description || j.msg || j.message || 'No se pudo iniciar sesión');
+  return { token:j.access_token, refresh:j.refresh_token, exp:Date.now() + (j.expires_in || 3600) * 1000, email:j.user?.email || '' };
+}
+async function fresh() {
+  if (session && Date.now() > session.exp - 60000) {
+    try { session = await auth('token?grant_type=refresh_token', { refresh_token:session.refresh }); store.set(session); }
+    catch { logout(); throw new Error('La sesión venció. Volvé a ingresar.'); }
+  }
+}
+async function api(path, opt = {}) {
+  await fresh();
+  const r = await fetch(`${BASE}/rest/v1/${path}`, { ...opt, headers:{ apikey:SB.anonKey, Authorization:`Bearer ${session.token}`, 'Content-Type':'application/json', Prefer:'return=representation', ...(opt.headers || {}) } });
+  if (r.status === 401) { logout(); throw new Error('La sesión venció. Volvé a ingresar.'); }
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).message || 'Error ' + r.status);
+  return r.status === 204 ? null : r.json();
+}
+
+/* ---------- Datos de demostración ---------- */
+const DEMO = {
+  unidades: ['PB A','PB B','PB C','1°A','1°B','1°C','1°D','1°E','1°F','2°A','2°B','2°C','2°D','2°E','2°F']
+    .map((uf, i) => ({ uf, orden:i + 1, estado: ['1°C','2°F'].includes(uf) ? 'vendida' : uf === '1°A' ? 'reservada' : 'disponible' })),
+  ajustes: { whatsapp:'', email:'' },
+  consultas: [
+    { id:2, creada:new Date(Date.now() - 36e5).toISOString(), nombre:'Laura', apellido:'Gómez', telefono:'11 5555 0101', email:'laura@ejemplo.com', mensaje:'Hola, me interesa la unidad 1°B. ¿Tienen financiación?', uf:'1°B', atendida:false },
+    { id:1, creada:new Date(Date.now() - 864e5).toISOString(), nombre:'Martín', apellido:'Ruiz', telefono:'', email:'martin@ejemplo.com', mensaje:'Quisiera visitar el showroom el sábado.', uf:'', atendida:true }
+  ]
+};
+let D = { unidades:[], ajustes:{ whatsapp:'', email:'' }, consultas:[] };
+
+async function load() {
+  if (!LIVE) { D = structuredClone(DEMO); return; }
+  const [u, a, q] = await Promise.all([
+    api('unidades?select=uf,estado,orden&order=orden'),
+    api('ajustes?select=whatsapp,email&id=eq.1'),
+    api('consultas?select=*&order=creada.desc&limit=500')
+  ]);
+  D = { unidades:u, ajustes:a[0] || { whatsapp:'', email:'' }, consultas:q };
+}
+
+/* ---------- Unidades ---------- */
+function renderUnits() {
+  const c = { disponible:0, reservada:0, vendida:0 };
+  D.unidades.forEach(u => c[u.estado]++);
+  $('#sum').innerHTML = Object.keys(ST).map(k => `<div class="card" style="border-top:3px solid ${ST[k].c}"><b>${c[k]}</b><span>${ST[k].t}${c[k] === 1 ? '' : 's'}</span></div>`).join('');
+  const groups = {};
+  D.unidades.forEach(u => (groups[PISO(u.uf)] ||= []).push(u));
+  $('#floors').innerHTML = Object.entries(groups).map(([p, us]) => `<div class="floor"><h2>${esc(p)}</h2><div class="grid">${us.map(u => `
+    <div class="card unit" style="--c:${ST[u.estado].c}" data-uf="${esc(u.uf)}">
+      <div class="t"><b>${esc(u.uf)}</b><span>${esc(ST[u.estado].t)}</span></div>
+      <div class="seg" role="group" aria-label="Estado de ${esc(u.uf)}">${Object.keys(ST).map(k => `<button data-e="${k}" class="${k === u.estado ? 'on' : ''}" aria-pressed="${k === u.estado}" style="--c:${ST[k].c}">${ST[k].t}</button>`).join('')}</div>
+    </div>`).join('')}</div></div>`).join('');
+}
+$('#floors').addEventListener('click', async e => {
+  const b = e.target.closest('.seg button'); if (!b) return;
+  const card = b.closest('.unit'), uf = card.dataset.uf, estado = b.dataset.e;
+  const u = D.unidades.find(x => x.uf === uf); if (!u || u.estado === estado) return;
+  const prev = u.estado; u.estado = estado; renderUnits();
+  if (!LIVE) return toast(`${uf}: ${ST[estado].t} (demostración, no se guardó)`);
+  try { await api(`unidades?uf=eq.${encodeURIComponent(uf)}`, { method:'PATCH', body:JSON.stringify({ estado }) }); toast(`${uf}: ${ST[estado].t}`); }
+  catch (err) { u.estado = prev; renderUnits(); toast(err.message); }
+});
+
+/* ---------- Consultas ---------- */
+let qFilter = 'nuevas', armed = null;
+const fmt = iso => new Date(iso).toLocaleString('es-AR', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
+const waNum = t => { let d = String(t || '').replace(/\D/g, ''); if (!d) return ''; if (!d.startsWith('54')) d = '549' + d.replace(/^0/, ''); return d; };
+function renderQ() {
+  const nuevas = D.consultas.filter(q => !q.atendida).length;
+  $('#nNew').hidden = !nuevas; $('#nNew').textContent = nuevas;
+  const list = D.consultas.filter(q => qFilter === 'todas' || !q.atendida);
+  $('#qlist').innerHTML = list.length ? list.map(q => {
+    const wa = waNum(q.telefono);
+    return `<article class="card q ${q.atendida ? 'done' : ''}" data-id="${esc(q.id)}">
+      <div class="h"><b>${esc(q.nombre)} ${esc(q.apellido)}</b>${q.uf ? `<span class="uf">${esc(q.uf)}</span>` : ''}<time>${esc(fmt(q.creada))}</time></div>
+      ${q.mensaje ? `<p>${esc(q.mensaje)}</p>` : ''}
+      <div class="c">
+        ${q.telefono ? `<span>${esc(q.telefono)}</span>` : ''}${wa ? `<a class="btn" href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
+        ${q.email ? `<a class="btn" href="mailto:${esc(q.email)}">${esc(q.email)}</a>` : ''}
+        <span class="sp"></span>
+        <button class="btn" data-a="toggle">${q.atendida ? 'Marcar sin atender' : 'Marcar atendida'}</button>
+        ${armed === String(q.id) ? `<span class="confirm">¿Borrar? <button class="btn" data-a="del" style="border-color:var(--sold);color:var(--sold)">Sí, borrar</button><button class="btn" data-a="cancel">No</button></span>` : `<button class="btn" data-a="arm">Borrar</button>`}
+      </div></article>`;
+  }).join('') : `<div class="card empty">${qFilter === 'nuevas' ? 'No hay consultas sin atender.' : 'Todavía no llegaron consultas.'}</div>`;
+}
+$('#qf').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; qFilter = b.dataset.f; $$('#qf button').forEach(x => x.classList.toggle('on', x === b)); renderQ(); });
+$('#qlist').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-a]'); if (!b) return;
+  const id = b.closest('.q').dataset.id, q = D.consultas.find(x => String(x.id) === id), a = b.dataset.a;
+  if (a === 'arm') { armed = id; return renderQ(); }
+  if (a === 'cancel') { armed = null; return renderQ(); }
+  try {
+    if (a === 'toggle') {
+      if (LIVE) await api(`consultas?id=eq.${encodeURIComponent(id)}`, { method:'PATCH', body:JSON.stringify({ atendida:!q.atendida }) });
+      q.atendida = !q.atendida;
+    }
+    if (a === 'del') {
+      if (LIVE) await api(`consultas?id=eq.${encodeURIComponent(id)}`, { method:'DELETE', headers:{ Prefer:'return=minimal' } });
+      D.consultas = D.consultas.filter(x => x !== q); armed = null; toast('Consulta borrada');
+    }
+    renderQ();
+  } catch (err) { toast(err.message); }
+});
+
+/* ---------- Contacto ---------- */
+function renderC() { $('#cWa').value = D.ajustes.whatsapp || ''; $('#cMail').value = D.ajustes.email || ''; waHint(); }
+function waHint() {
+  const n = $('#cWa').value.replace(/\D/g, '');
+  $('#cWaHint').innerHTML = n ? `Las consultas se van a abrir en <a href="https://wa.me/${esc(n)}" target="_blank" rel="noopener">wa.me/${esc(n)}</a>. Probalo para ver que abra el chat correcto.` : 'Con código de país y de área, sin el 0 ni el 15. Ej: 54 9 11 1234 5678.';
+}
+$('#cWa').addEventListener('input', waHint);
+$('#cForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const whatsapp = $('#cWa').value.replace(/\D/g, ''), email = $('#cMail').value.trim(), err = $('#cErr');
+  if (whatsapp && (whatsapp.length < 10 || whatsapp.length > 15)) { err.textContent = 'El número de WhatsApp parece incompleto.'; err.hidden = false; return; }
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = 'Revisá el email.'; err.hidden = false; return; }
+  err.hidden = true; $('#cBtn').disabled = true;
+  try {
+    if (LIVE) await api('ajustes?id=eq.1', { method:'PATCH', body:JSON.stringify({ whatsapp, email }) });
+    D.ajustes = { whatsapp, email }; renderC();
+    toast(LIVE ? 'Contacto guardado' : 'Guardado solo en esta demostración');
+  } catch (x) { toast(x.message); }
+  $('#cBtn').disabled = false;
+});
+
+/* ---------- Pestañas, login y arranque ---------- */
+$('#tabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  $$('#tabs button').forEach(x => x.classList.toggle('on', x === b));
+  ['unidades', 'consultas', 'contacto'].forEach(t => $('#t-' + t).hidden = t !== b.dataset.t);
+});
+let tt; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2800); }
+function logout() { session = null; store.set(null); $('#app').hidden = true; $('#login').hidden = false; }
+$('#logout').onclick = logout;
+async function enter() {
+  $('#login').hidden = true; $('#app').hidden = false;
+  $('#who').textContent = LIVE ? session.email : 'demostración';
+  try { await load(); } catch (e) { toast(e.message); }
+  renderUnits(); renderQ(); renderC();
+}
+$('#loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const err = $('#lErr'), btn = $('#lBtn');
+  if (!LIVE) return enter();
+  err.hidden = true; btn.disabled = true; btn.textContent = 'Ingresando…';
+  try {
+    session = await auth('token?grant_type=password', { email:$('#lEmail').value.trim(), password:$('#lPass').value });
+    store.set(session); await enter();
+  } catch (x) { err.textContent = /invalid/i.test(x.message) ? 'Email o contraseña incorrectos.' : x.message; err.hidden = false; }
+  btn.disabled = false; btn.textContent = 'Ingresar';
+});
+// Recarga las consultas cada minuto mientras el panel está abierto
+setInterval(async () => { if (LIVE && session && !$('#app').hidden) { try { D.consultas = await api('consultas?select=*&order=creada.desc&limit=500'); renderQ(); } catch {} } }, 60000);
+
+$('#demo').hidden = LIVE;
+session = LIVE ? store.get() : null;
+if (session) enter(); else { $('#login').hidden = false; if (!LIVE) { $('#lEmail').value = 'demo@essenza.com.ar'; $('#lPass').value = 'demo'; } }
+}
+</script>
+</body>
+</html>
