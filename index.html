@@ -168,6 +168,7 @@ a.btn{text-decoration:none}
 .tabs button.on{background:var(--sand);color:#1b1610;border-color:var(--sand)}
 #uMedia{flex:1;margin:12px 16px 0;border-radius:10px;overflow:hidden;min-height:220px}
 #uMedia .car{height:100%}
+#uMedia img{object-fit:contain;background:#0c0b09}
 .uinfo{overflow-y:auto;padding:14px 16px 18px;display:flex;flex-direction:column;gap:12px}
 .uinfo>*{flex:none;margin:0}
 .cover{aspect-ratio:16/9;border-radius:10px;overflow:hidden}
@@ -508,7 +509,7 @@ const CONFIG = {
   // Superficies calculadas sobre la lámina de anteproyecto (cubierta con muros: exteriores enteros, divisorios a eje).
   // semi = balcón cubierto. desc = parque o azotea propia (valores de la lámina). ESTADO: a completar por ventas.
   unidades: [
-    {"uf":"PB A","piso":"pb","amb":4,"dorm":3,"banos":3,"toilette":false,"orient":"Contrafrente","cub":118.2,"semi":0,"desc":160.69,"descTipo":"Parque propio con pileta","estado":"vendida","c":[14.59,5.45],"polys":[[[23.0,1.85],[11.01,1.85],[11.01,18.08],[14.08,18.08],[14.08,11.8],[15.25,11.8],[15.25,8.99],[23.0,8.99]]]},
+    {"uf":"PB A","piso":"pb","amb":4,"dorm":3,"banos":3,"toilette":false,"orient":"Contrafrente","cub":118.2,"semi":0,"desc":160.69,"descTipo":"Parque propio con pileta","estado":"vendida","c":[14.59,5.45],"polys":[[[23.0,1.85],[11.01,1.85],[11.01,18.08],[14.08,18.08],[14.08,11.8],[15.25,11.8],[15.25,8.99],[23.0,8.99]]],"galeria":["assets/img/pba-living.jpg","assets/img/pba-parque.jpg"]},
     {"uf":"PB B","piso":"pb","amb":3,"dorm":2,"banos":2,"toilette":true,"orient":"Contrafrente","cub":116.9,"semi":0,"desc":130.0,"descTipo":"Parque propio con pileta","estado":"disponible","c":[26.44,10.45],"polys":[[[15.26,9.02],[15.26,11.82],[22.99,11.82],[22.99,14.95],[30.2,14.95],[30.2,1.85],[22.99,1.85],[22.99,9.02]]]},
     {"uf":"PB C","piso":"pb","amb":4,"dorm":3,"banos":3,"toilette":true,"orient":"Frente","cub":145.8,"semi":0,"desc":74.04,"descTipo":"Parque propio al frente","estado":"reservada","c":[25.61,21.68],"polys":[[[30.2,14.98],[22.95,14.98],[22.95,18.14],[15.25,18.14],[15.25,26.25],[30.2,26.25]]]},
     {"uf":"1°A","piso":"1","amb":4,"dorm":3,"banos":3,"toilette":true,"orient":"Frente","cub":153.9,"semi":23.9,"desc":0,"descTipo":"","estado":"vendida","c":[4.73,21.68],"polys":[[[0.23,14.98],[0.23,27.88],[15.21,27.88],[15.21,18.08],[14.01,18.08],[14.01,14.98],[11.45,14.98],[11.45,18.08],[7.46,18.08],[7.46,14.98]]]},
@@ -549,12 +550,12 @@ const CONFIG = {
     { n: 20, nombre: '', linea: [2537, 140, 2537, 870], t: 0.5 }
   ],
   galeria: [
-    { titulo: 'Fachada · noche', img: 'assets/img/fachada-noche.jpg' }, { titulo: 'Fachada · día', img: 'assets/img/fachada-dia.jpg' }, { titulo: 'Acceso y hall', img: '' }, { titulo: 'Living comedor', img: '' },
+    { titulo: 'Fachada · noche', img: 'assets/img/fachada-noche.jpg' }, { titulo: 'Fachada · día', img: 'assets/img/fachada-dia.jpg' }, { titulo: 'Acceso y hall', img: '' }, { titulo: 'Living comedor · PB A', img: 'assets/img/pba-living.jpg' },
     { titulo: 'Cocina', img: '' }, { titulo: 'Dormitorio principal', img: '' }, { titulo: 'Corte seccional', img: '' },
-    { titulo: 'Parque con pileta', img: '' }, { titulo: 'Azotea propia', img: '' }
+    { titulo: 'Parque con pileta · PB A', img: 'assets/img/pba-parque.jpg' }, { titulo: 'Azotea propia', img: '' }
   ],
   amenities: [
-    { nombre: 'Parques con pileta', media: '', archivo: 'assets/video/parque-pileta.mp4', texto: 'Las unidades de planta baja tienen parque propio; PB A y PB B, con pileta de 2,5 × 7 m.' },
+    { nombre: 'Parques con pileta', media: 'assets/img/pba-parque.jpg', archivo: 'assets/video/parque-pileta.mp4', texto: 'Las unidades de planta baja tienen parque propio; PB A y PB B, con pileta de 2,5 × 7 m.' },
     { nombre: 'Azoteas propias', media: '', archivo: 'assets/video/azotea.mp4', texto: 'Cada unidad del 2° piso suma una azotea propia con parrilla, de 79 a 170 m².' },
     { nombre: 'Balcones con parrilla', media: '', archivo: 'assets/video/balcon.mp4', texto: 'Las unidades de los pisos 1 y 2 tienen balcón cubierto con parrilla.' },
     { nombre: 'Cocheras', media: '', archivo: 'assets/img/cocheras.jpg', texto: '26 cocheras en planta baja.' }
