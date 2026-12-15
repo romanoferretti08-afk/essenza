@@ -161,17 +161,36 @@ a.btn{text-decoration:none}
 .car>*{flex:0 0 100%;scroll-snap-align:center;min-width:0}
 .cnav{display:flex;align-items:center;justify-content:center;gap:14px;padding:10px;color:var(--mute);font-size:13px}
 /* ficha unidad */
-#unit .box{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;background:none;border:0;height:min(720px,100%)}
-#unit .col{display:flex;flex-direction:column;overflow:hidden}
-.tabs{display:flex;gap:8px;padding:12px 16px 0;justify-content:center;flex-wrap:wrap}
-.tabs button{min-height:38px;padding:0 14px;border-radius:9px;border:1px solid var(--line);font-size:13px;font-weight:500}
-.tabs button.on{background:var(--sand);color:#1b1610;border-color:var(--sand)}
-#uMedia{flex:1;margin:12px 16px 0;border-radius:10px;overflow:hidden;min-height:220px}
-#uMedia .car{height:100%}
-#uMedia img{object-fit:contain;background:#0c0b09}
+#unit{--sw:360px}
+#unit .ubox{display:flex;flex-direction:row;gap:12px;align-items:stretch;width:auto;max-height:none;overflow:visible}
+.ustage{position:relative;flex:none;width:min(calc(100vw - 44px - var(--sw)),calc((100dvh - 32px) * 16 / 9),1320px);aspect-ratio:16/9;border-radius:var(--r);overflow:hidden;background:#0c0b09;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+#uMedia,#uMedia .car{position:absolute;inset:0;height:100%}
+#uMedia .car>*{position:relative}
+#uMedia .fit img{object-fit:contain;background:var(--bg2)}
+#uMedia .ph{height:100%}
+.ustage .glass{background:rgba(18,16,13,.5);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.14)}
+.ustage .ushade{position:absolute;left:0;right:0;pointer-events:none}
+.ustage .ushade.t{top:0;height:90px;background:linear-gradient(rgba(0,0,0,.38),transparent)}
+.ustage .ushade.b{bottom:0;height:80px;background:linear-gradient(transparent,rgba(0,0,0,.34))}
+.tabs{position:absolute;top:14px;left:14px;display:flex;gap:4px;padding:4px;border-radius:12px}
+.tabs button{min-height:36px;padding:0 14px;border-radius:9px;font-size:13px;font-weight:500;color:var(--ink)}
+.tabs button:hover{background:rgba(255,255,255,.08)}
+.tabs button.on{background:var(--sand);color:#1b1610}
+.unav{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;display:grid;place-items:center;transition:opacity .2s,background .2s}
+.unav:hover{background:rgba(18,16,13,.72)}
+.unav.prev{left:14px}.unav.next{right:14px}
+.unav[hidden]{display:none!important}
+.unav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ucount{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);padding:6px 14px;border-radius:999px;font-size:13px;font-variant-numeric:tabular-nums}
+.ucount:empty{display:none}
+.uside{position:relative;width:var(--sw);flex:none;min-height:420px}
+.uside .uin{position:absolute;inset:0;display:flex;flex-direction:column}
+.thumbs{display:flex;gap:8px}
+.thumbs button{flex:1;max-width:33%;aspect-ratio:16/9;border-radius:8px;overflow:hidden;border:2px solid transparent;opacity:.6;transition:opacity .2s,border-color .2s;padding:0}
+.thumbs button.on,.thumbs button:hover{opacity:1}
+.thumbs button.on{border-color:var(--sand)}
 .uinfo{overflow-y:auto;padding:14px 16px 18px;display:flex;flex-direction:column;gap:12px}
 .uinfo>*{flex:none;margin:0}
-.cover{aspect-ratio:16/9;border-radius:10px;overflow:hidden}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .card{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
 .card h4{margin:0 0 8px;font-size:13px;color:var(--mute);font-weight:500}
@@ -265,9 +284,16 @@ select option{background:#1b1915}
  #floors button{flex:1 0 auto;padding:0 12px}
  .legend{left:12px;right:12px;bottom:12px;font-size:12px}
  .ftitle{left:16px;top:70px}
- #unit .box{grid-template-columns:1fr;overflow-y:auto;height:100%;display:block}
- #unit .col{overflow:visible;margin-bottom:12px}
- #uMedia{height:300px;flex:none}
+ #unit{padding:0}
+ #unit .ubox{flex-direction:column;gap:0;width:100%;height:100%;overflow-y:auto;border-radius:0;background:var(--bg)}
+ .uside,.uside .uin{display:contents}
+ #unit .hd{order:0;position:sticky;top:0;z-index:2;background:var(--bg)}
+ .ustage{order:1;width:100%;border-radius:0;box-shadow:none}
+ #unit .uinfo{order:2;overflow:visible}
+ .tabs{top:10px;left:10px}
+ .tabs button{padding:0 11px}
+ .unav{width:40px;height:40px}
+ .unav.prev{left:10px}.unav.next{right:10px}
 }
 @media (max-width:600px){
  #searchBtn .lbl{display:none}
@@ -396,14 +422,19 @@ select option{background:#1b1915}
 </aside>
 
 <div class="ov" id="unit" role="dialog" aria-modal="true">
-  <div class="box">
-    <section class="col panel">
-      <div class="hd"><h2 id="uTitle"></h2><span class="badge" id="uBadge"></span><button class="ib" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-      <div class="tabs" id="uTabs"><button data-t="galeria" class="on">Galería</button><button data-t="plano3d">Plano 3D</button><button data-t="plano2d">Plano 2D</button></div>
+  <div class="box ubox">
+    <section class="ustage">
       <div id="uMedia"></div>
-      <div class="cnav"><button class="ib" id="uPrev" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span id="uCount"></span><button class="ib" id="uNext" aria-label="Siguiente"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+      <div class="ushade t"></div><div class="ushade b"></div>
+      <div class="tabs glass" id="uTabs"><button data-t="galeria" class="on">Galería</button><button data-t="plano3d">Plano 3D</button><button data-t="plano2d">Plano 2D</button></div>
+      <button class="unav prev glass" id="uPrev" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="unav next glass" id="uNext" aria-label="Siguiente"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      <span class="ucount glass" id="uCount"></span>
     </section>
-    <aside class="col panel"><div class="uinfo" id="uInfo"></div></aside>
+    <aside class="uside panel"><div class="uin">
+      <div class="hd"><h2 id="uTitle"></h2><span class="badge" id="uBadge"></span><button class="ib" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="uinfo" id="uInfo"></div>
+    </div></aside>
   </div>
 </div>
 
@@ -992,10 +1023,17 @@ function unitMedia(u, t) {
   if (t === 'plano3d') return [media(u.plano3d, `Plano 3D · UF ${u.uf}`, `assets/img/${k}-plano3d.jpg`)];
   return [media(u.plano2d, `Plano 2D · UF ${u.uf}`, `assets/img/${k}-plano2d.png`)];
 }
-function renderUMedia() {
-  $('#uMedia').innerHTML = `<div class="car">${unitMedia(curU, curTab).map(m => `<div>${m}</div>`).join('')}</div>`;
+function renderUMedia(at) {
+  const items = unitMedia(curU, curTab), fit = curTab === 'galeria' ? '' : ' class="fit"';
+  $('#uMedia').innerHTML = `<div class="car">${items.map(m => `<div${fit}>${m}</div>`).join('')}</div>`;
   $$('#uTabs button').forEach(b => b.classList.toggle('on', b.dataset.t === curTab));
-  counter($('#uMedia .car'), $('#uCount'));
+  const car = $('#uMedia .car'), many = items.length > 1;
+  $('#uPrev').hidden = $('#uNext').hidden = !many;
+  counter(car, $('#uCount'));
+  const upd = car.onscroll;
+  car.onscroll = () => { upd(); if (!many) $('#uCount').textContent = ''; const i = Math.round(car.scrollLeft / Math.max(1, car.clientWidth)); $$('#uThumbs button').forEach((b, j) => b.classList.toggle('on', curTab === 'galeria' && j === i)); };
+  if (at) car.scrollLeft = at * car.clientWidth;
+  car.onscroll();
 }
 $('#uTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { curTab = b.dataset.t; renderUMedia(); } });
 $('#uPrev').onclick = () => step($('#uMedia .car'), -1);
@@ -1007,7 +1045,7 @@ function openUnit(uf) {
   $('#uTitle').textContent = 'Unidad ' + u.uf;
   const b = $('#uBadge'); b.textContent = st.t; b.style.setProperty('--c', st.c);
   $('#uInfo').innerHTML = `
-    <div class="cover">${media(u.galeria?.[0], 'Imagen principal', `assets/img/${slug(u.uf)}-1.jpg`)}</div>
+    ${(u.galeria || []).length > 1 ? `<div class="thumbs" id="uThumbs">${u.galeria.map((g, i) => `<button data-i="${i}" aria-label="Render ${i + 1}">${media(g, 'Render ' + (i + 1))}</button>`).join('')}</div>` : ''}
     <div class="acts"><button class="btn btn-ghost" id="uShare"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Compartir</button>
       <button class="btn btn-sand" id="uContact" ${u.estado === 'vendida' ? 'disabled style="opacity:.5"' : ''}>Consultar</button></div>
     <div class="card kv"><div><span>Tipología</span><b>${tipo(u.amb)}</b></div><div><span>Orientación</span><b>${esc(u.orient)}</b></div><div><span>Piso</span><b>${esc(f.nombre)}</b></div></div>
@@ -1015,6 +1053,7 @@ function openUnit(uf) {
     <div class="card"><h4>Superficies</h4><div class="rows"><div><span>Cubierta</span><b>${m2(u.cub)}</b></div>${u.semi ? `<div><span>Semicubierta (balcón)</span><b>${m2(u.semi)}</b></div>` : ''}<div><span>Total</span><b>${m2(u.tot)}</b></div>${u.desc ? `<div><span>${esc(u.descTipo)}</span><b>${m2(u.desc)}</b></div>` : ''}</div></div>
     <div class="card"><h4>Ubicación en planta</h4><div class="mini">${planSVG(u.piso, { mini: true, crop: true, hi: u.uf, k: (PL.bw + 1.2) / 360 })}</div></div>
     <p class="sample">Superficies calculadas sobre el anteproyecto; a confirmar con el estudio.</p>`;
+  $('#uThumbs')?.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (curTab !== 'galeria') { curTab = 'galeria'; renderUMedia(+b.dataset.i); } else step($('#uMedia .car'), +b.dataset.i - Math.round($('#uMedia .car').scrollLeft / $('#uMedia .car').clientWidth)); });
   $('#uShare').onclick = async () => {
     const url = location.href.split('#')[0] + '#uf-' + slug(u.uf);
     try { await navigator.clipboard.writeText(url); toast('Link de la unidad copiado'); } catch { toast(url); }
