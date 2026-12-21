@@ -624,7 +624,7 @@ const CONFIG = {
   // zonas: polígono de cada piso sobre ESE render, en píxeles [[x,y],...].
   // transicion: video que lleva de esta vista a la siguiente (opcional).
   vistas: [
-    { nombre: 'Frente · día',   img: 'assets/img/fachada-dia.jpg',   w: 2560, h: 1429, transicion: '', zonas: [{"piso":"az","poly":[[70,204],[2475,204],[2475,293],[70,293]]},{"piso":"2","poly":[[55,293],[2484,293],[2484,545],[55,545]]},{"piso":"1","poly":[[55,545],[2484,545],[2484,795],[55,795]]},{"piso":"pb","poly":[[0,795],[2560,795],[2560,1098],[0,1098]]}],
+    { nombre: 'Frente · día',   img: 'assets/img/fachada-dia.jpg',   w: 2560, h: 1429, transicion: 'assets/video/dia-noche.mp4', zonas: [{"piso":"az","poly":[[70,204],[2475,204],[2475,293],[70,293]]},{"piso":"2","poly":[[55,293],[2484,293],[2484,545],[55,545]]},{"piso":"1","poly":[[55,545],[2484,545],[2484,795],[55,795]]},{"piso":"pb","poly":[[0,795],[2560,795],[2560,1098],[0,1098]]}],
       vertical: { img: 'assets/img/fachada-dia-v.jpg', w: 1440, h: 2580, zonas: [{"piso":"az","poly":[[15,965],[1420,965],[1420,1020],[15,1020]]},{"piso":"2","poly":[[15,1020],[1420,1020],[1420,1185],[15,1185]]},{"piso":"1","poly":[[15,1185],[1420,1185],[1420,1335],[15,1335]]},{"piso":"pb","poly":[[15,1335],[1420,1335],[1420,1575],[15,1575]]}] } },
     { nombre: 'Frente · noche', img: 'assets/img/fachada-noche.jpg', w: 2560, h: 1429, transicion: '', zonas: [{"piso":"az","poly":[[70,204],[2475,204],[2475,293],[70,293]]},{"piso":"2","poly":[[55,293],[2484,293],[2484,545],[55,545]]},{"piso":"1","poly":[[55,545],[2484,545],[2484,795],[55,795]]},{"piso":"pb","poly":[[0,795],[2560,795],[2560,1098],[0,1098]]}],
       vertical: { img: 'assets/img/fachada-noche-v.jpg', w: 1440, h: 2580, zonas: [{"piso":"az","poly":[[0,975],[1440,975],[1440,1030],[0,1030]]},{"piso":"2","poly":[[0,1030],[1440,1030],[1440,1190],[0,1190]]},{"piso":"1","poly":[[0,1190],[1440,1190],[1440,1335],[0,1335]]},{"piso":"pb","poly":[[0,1335],[1440,1335],[1440,1565],[0,1565]]}] } }
@@ -976,7 +976,7 @@ function changeVista(d) {
     const v = document.createElement('video');
     v.className = 'fill tvid'; v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = src;
     $('#ext').insertBefore(v, $('#extStage').nextSibling);
-    const done = () => { vista = next; renderExt(); requestAnimationFrame(() => { v.remove(); busy = false; }); };
+    const done = () => { vista = next; renderExt(); rec(); requestAnimationFrame(() => { v.remove(); busy = false; }); };
     v.addEventListener('playing', () => v.classList.add('on'), { once: true });
     v.addEventListener('ended', done, { once: true });
     v.addEventListener('error', done, { once: true });
@@ -986,7 +986,7 @@ function changeVista(d) {
   }
   const stage = $('#extStage');
   stage.classList.add('fade');
-  setTimeout(() => { vista = next; renderExt(); stage.classList.remove('fade'); }, 380);
+  setTimeout(() => { vista = next; renderExt(); rec(); stage.classList.remove('fade'); }, 380);
 }
 // Precarga los videos de transición al entrar al edificio
 let preloaded = false;
