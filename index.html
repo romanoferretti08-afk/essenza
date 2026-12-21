@@ -63,6 +63,7 @@ a.btn{text-decoration:none}
 #top.on>*{pointer-events:auto}
 .tl,.tr{display:flex;gap:8px}
 .tr .panel,.tl .panel{display:flex}
+.hnav .ib:disabled{opacity:.3;cursor:default;background:none}
 #searchBtn{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;height:44px;padding:0 18px;font-weight:600}
 #searchBtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
 /* vista exterior */
@@ -411,7 +412,7 @@ select option{background:#1b1915}
 <header id="top">
   <div class="tl">
     <div class="panel"><button class="ib" id="menuBtn" aria-label="Menú"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
-    <div class="panel" id="backWrap" hidden><button class="ib" id="backBtn" aria-label="Volver al edificio"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button></div>
+    <div class="panel hnav"><button class="ib" id="hBack" aria-label="Atrás" title="Atrás"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><button class="ib" id="hFwd" aria-label="Adelante" title="Adelante"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
   </div>
   <button class="panel" id="searchBtn" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="lbl">Buscar unidades</span></button>
   <div class="tr"><div class="panel">
@@ -736,7 +737,6 @@ function go(name, opt) {
   screen = name;
   $$('.screen').forEach(s => s.classList.toggle('on', s.id === name));
   top.classList.toggle('on', name === 'ext' || name === 'pisos');
-  $('#backWrap').hidden = name !== 'pisos';
   if (name === 'intro') startIntro();
   if (name === 'mapa' || name === 'intro') preloadMapaVideo?.();
   if (name === 'ext') { renderExt(); preloadTransitions(); }
@@ -926,7 +926,6 @@ function preloadTransitions() {
 $('#vPrev').onclick = () => changeVista(-1);
 $('#vNext').onclick = () => changeVista(1);
 $('#toFloors').onclick = () => go('pisos');
-$('#backBtn').onclick = () => go('ext');
 
 const tip = $('#tip');
 function showTip(e, html) { tip.innerHTML = html; tip.classList.add('on'); const x = Math.min(e.clientX + 16, innerWidth - tip.offsetWidth - 10), y = Math.min(e.clientY + 16, innerHeight - tip.offsetHeight - 10); tip.style.left = x + 'px'; tip.style.top = y + 'px'; }
@@ -1279,6 +1278,53 @@ function route() {
 }
 addEventListener('hashchange', route);
 route();
+
+/* Atrás / Adelante (como en el navegador): guarda cada paso que da el visitante */
+const H = { list: [], i: -1, busy: false, t: 0, piso: null };
+const REC_OV = ['unit', 'gal', 'amen', 'map', 'about', 'contact'];
+function curState() {
+  const ov = [...stack].reverse().find(x => REC_OV.includes(x)) || '';
+  return { screen, piso: H.piso || piso, vista, ov: ov === 'unit' && curU ? 'unit:' + curU.uf : ov, az: ov === 'unit' && screen === 'pisos' && (H.piso || piso) === 'az' };
+}
+const sameState = (a, b) => a && b && a.screen === b.screen && a.ov === b.ov && (a.screen !== 'pisos' || a.piso === b.piso) && (a.screen !== 'ext' || a.vista === b.vista);
+function rec() {
+  if (H.busy) return;
+  clearTimeout(H.t);
+  H.t = setTimeout(() => {
+    if (H.busy || screen === 'intro') return;
+    const st = curState(); H.piso = null;
+    if (sameState(st, H.list[H.i])) return syncHNav();
+    H.list = H.list.slice(0, H.i + 1); H.list.push(st);
+    if (H.list.length > 60) H.list.shift();
+    H.i = H.list.length - 1; syncHNav();
+  }, 120);
+}
+function syncHNav() { $('#hBack').disabled = H.i <= 0 && screen !== 'pisos'; $('#hFwd').disabled = H.i >= H.list.length - 1; }
+function applyState(st) {
+  H.busy = true;
+  if (st.screen !== screen) go(st.screen, st.piso); else closeAll();
+  if (st.screen === 'pisos' && st.piso !== piso) changeFloor(st.piso);
+  if (st.screen === 'ext' && st.vista !== vista) { vista = st.vista; renderExt(); }
+  if (st.ov.startsWith('unit:')) openUnit(st.ov.slice(5), st.az); else if (st.ov) openSection(st.ov);
+  syncHNav();
+  setTimeout(() => { H.busy = false; }, 200);
+}
+function hMove(d) {
+  clearTimeout(H.t);
+  const j = H.i + d;
+  if (j < 0) { if (screen === 'pisos') go('ext'); return; }
+  if (j >= H.list.length) return;
+  H.i = j; applyState(H.list[j]);
+}
+$('#hBack').onclick = () => hMove(-1);
+$('#hFwd').onclick = () => hMove(1);
+addEventListener('keydown', e => { if (e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); hMove(e.key === 'ArrowLeft' ? -1 : 1); } });
+{ // cada navegación queda registrada
+  const wrap = f => function (...a) { const r = f.apply(this, a); rec(); return r; };
+  go = wrap(go); openUnit = wrap(openUnit); openSection = wrap(openSection); closeOv = wrap(closeOv); changeVista = wrap(changeVista);
+  const cf = changeFloor; changeFloor = function (id) { cf(id); if (!H.busy) { H.piso = id; rec(); } };
+  rec();
+}
 
 /* Estados y contacto actualizados desde el panel /admin */
 async function loadRemote() {
