@@ -619,7 +619,7 @@ const CONFIG = {
   },
   portada: 'assets/video/portada-loop.mp4',     // video en loop de la pantalla de inicio (o una imagen)
   portadaPoster: 'assets/img/portada-poster.jpg', // imagen que se ve mientras carga el video
-  intro: { video: 'assets/video/intro.mp4' },
+  intro: { video: 'assets/video/intro.mp4', velocidad: 1.6 },   // velocidad: 1 = normal, 1.6 = 60% más rápido
   // Vistas del edificio. w y h = tamaño del render en píxeles.
   // zonas: polígono de cada piso sobre ESE render, en píxeles [[x,y],...].
   // transicion: video que lleva de esta vista a la siguiente (opcional).
@@ -833,9 +833,11 @@ function startIntro() {
   let left;
   if (CONFIG.intro.video) {
     st.innerHTML = `<video class="fill" src="${esc(CONFIG.intro.video)}" autoplay muted playsinline></video>`;
-    const v = $('video', st);
+    const v = $('video', st), rate = CONFIG.intro.velocidad || 1;
+    v.defaultPlaybackRate = v.playbackRate = rate;
+    v.onloadedmetadata = () => { v.playbackRate = rate; };
     v.onended = () => go('mapa');
-    v.ontimeupdate = () => { cd.textContent = v.duration ? `faltan ${Math.ceil(v.duration - v.currentTime)} s` : ''; };
+    v.ontimeupdate = () => { cd.textContent = v.duration ? `faltan ${Math.ceil((v.duration - v.currentTime) / rate)} s` : ''; };
     v.play?.().catch(() => {});
     return;
   }
