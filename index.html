@@ -198,12 +198,13 @@ a.btn{text-decoration:none}
 #uMedia,#uMedia .car{position:absolute;inset:0;height:100%}
 #uMedia .car>*{position:relative}
 #uMedia .fit img{object-fit:contain;background:var(--bg2)}
-#uMedia .ph{height:100%}
+#uMedia .ph{height:100%;padding-top:44px;box-sizing:border-box}
+#uMedia iframe.tour{position:absolute;inset:0;width:100%;height:100%;border:0;background:#0c0b09}
 .ustage .glass{background:rgba(18,16,13,.5);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.14)}
 .ustage .ushade{position:absolute;left:0;right:0;pointer-events:none}
 .ustage .ushade.t{top:0;height:90px;background:linear-gradient(rgba(0,0,0,.38),transparent)}
 .ustage .ushade.b{bottom:0;height:80px;background:linear-gradient(transparent,rgba(0,0,0,.34))}
-.tabs{position:absolute;top:14px;left:14px;display:flex;gap:4px;padding:4px;border-radius:12px}
+.tabs{position:absolute;top:14px;right:14px;display:flex;gap:4px;padding:4px;border-radius:12px}
 .tabs button{min-height:36px;padding:0 14px;border-radius:9px;font-size:13px;font-weight:500;color:var(--ink)}
 .tabs button:hover{background:rgba(255,255,255,.08)}
 .tabs button.on{background:var(--sand);color:#1b1610}
@@ -365,7 +366,7 @@ select option{background:#1b1915}
  #unit .hd{order:0;position:sticky;top:0;z-index:2;background:var(--bg)}
  .ustage{order:1;width:100%;border-radius:0;box-shadow:none}
  #unit .uinfo{order:2;overflow:visible}
- .tabs{top:10px;left:10px}
+ .tabs{top:10px;right:10px;left:10px;justify-content:space-between}
  .tabs button{padding:0 11px}
  .unav{width:40px;height:40px}
  .unav.prev{left:10px}.unav.next{right:10px}
@@ -502,7 +503,7 @@ select option{background:#1b1915}
     <section class="ustage">
       <div id="uMedia"></div>
       <div class="ushade t"></div><div class="ushade b"></div>
-      <div class="tabs glass" id="uTabs"><button data-t="galeria" class="on">Galería</button><button data-t="plano2d">Plano 2D</button></div>
+      <div class="tabs glass" id="uTabs"><button data-t="plano2d">Plano 2D</button><button data-t="plano3d">Plano 3D</button><button data-t="galeria" class="on">Galería</button><button data-t="tour">Tour 360°</button></div>
       <button class="unav prev glass" id="uPrev" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
       <button class="unav next glass" id="uNext" aria-label="Siguiente"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
       <span class="ucount glass" id="uCount"></span>
@@ -1210,6 +1211,9 @@ let curU = null, curTab = 'galeria';
 function unitMedia(u, t) {
   const k = slug(u.uf);
   if (t === 'galeria') { const g = u.galeria && u.galeria.length ? u.galeria : ['', '', '']; return g.map((s, i) => media(s, `Render interior ${i + 1} · UF ${u.uf}`, `assets/img/${k}-${i + 1}.jpg`)); }
+  if (t === 'tour') return [u.tour360
+    ? `<iframe class="tour" src="${esc(u.tour360)}" title="Tour 360° · UF ${esc(u.uf)}" allow="fullscreen; xr-spatial-tracking; gyroscope; accelerometer" allowfullscreen loading="lazy"></iframe>`
+    : `<div class="ph"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="9" ry="3.5"/><path d="M12 3c2.5 2.4 2.5 15.6 0 18"/></svg><b>Tour 360° · muy pronto</b><span style="color:var(--mute);font-size:13px">Vas a poder recorrer la unidad ${esc(u.uf)} por dentro</span></div>`];
   if (t === 'plano3d') return [media(u.plano3d, `Plano 3D · UF ${u.uf}`, `assets/img/${k}-plano3d.jpg`)];
   return [media(u.plano2d, `Plano 2D · UF ${u.uf}`, `assets/img/${k}-plano2d.png`)];
 }
@@ -1236,7 +1240,7 @@ function openUnit(uf, desdeAzotea) {
   const b = $('#uBadge'); b.textContent = st.t; b.style.setProperty('--c', st.c);
   $('#uInfo').innerHTML = `
     ${(u.galeria || []).length > 1 ? `<div class="thumbs" id="uThumbs">${u.galeria.map((g, i) => `<button data-i="${i}" aria-label="Render ${i + 1}">${media(g, 'Render ' + (i + 1))}</button>`).join('')}</div>` : ''}
-    <div class="acts"><button class="btn btn-ghost" id="uShare"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Compartir</button>
+    <div class="acts"><button class="btn btn-ghost" id="uShare"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Copiar link</button>
       <button class="btn btn-sand" id="uContact" ${u.estado === 'vendida' ? 'disabled style="opacity:.5"' : ''}>Consultar</button></div>
     <div class="card kv"><div><span>Tipología</span><b>${tipo(u.amb)}</b></div><div><span>Orientación</span><b>${esc(u.orient)}</b></div><div><span>Piso</span><b>${esc(f.nombre)}</b></div></div>
     <div class="card"><h4>Ambientes</h4><div class="rows"><div><span>Dormitorios</span><b>${u.dorm}</b></div><div><span>Baños</span><b>${banosTxt(u)}</b></div></div></div>
