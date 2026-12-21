@@ -60,6 +60,7 @@ a.btn{text-decoration:none}
 /* barra superior */
 #top{position:fixed;inset:14px 14px auto;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;z-index:30;pointer-events:none;opacity:0;transition:opacity .4s}
 #top.on{opacity:1}
+#top.m #searchBtn,#top.m .tr{visibility:hidden;pointer-events:none}
 #top.on>*{pointer-events:auto}
 .tl,.tr{display:flex;gap:8px}
 .tr .panel,.tl .panel{display:flex}
@@ -736,7 +737,8 @@ function go(name, opt) {
   if (screen === 'intro' && name !== 'intro') stopIntro();
   screen = name;
   $$('.screen').forEach(s => s.classList.toggle('on', s.id === name));
-  top.classList.toggle('on', name === 'ext' || name === 'pisos');
+  top.classList.toggle('on', name === 'ext' || name === 'pisos' || name === 'mapa');
+  top.classList.toggle('m', name === 'mapa');
   if (name === 'intro') startIntro();
   if (name === 'mapa' || name === 'intro') preloadMapaVideo?.();
   if (name === 'ext') { renderExt(); preloadTransitions(); }
