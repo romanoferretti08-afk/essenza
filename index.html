@@ -636,7 +636,10 @@ const CONFIG = {
     { id: 'az', nombre: 'Azotea', corto: 'Azotea', planta: 'assets/img/planta-azotea-render.jpg', render: true, nota: 'Azoteas propias de las unidades del 2° piso' },
     { id: '2',  nombre: 'Piso 2', corto: '2', planta: 'assets/img/planta-p1-render.jpg', render: true },
     { id: '1',  nombre: 'Piso 1', corto: '1', planta: 'assets/img/planta-p1-render.jpg', render: true },
-    { id: 'pb', nombre: 'Planta baja', corto: 'PB', planta: 'assets/img/planta-pb-render.jpg', render: true,
+    { id: 'pb', nombre: 'Planta baja', corto: 'PB', planta: 'assets/img/planta-pb-render2.jpg', render: true,
+      // Este render muestra el terreno entero con su propio encuadre (en metros). geo pasa del plano al render:
+      // x = xPlano + geo[0] ; y = geo[1] + (yPlano - geo[3]) * geo[2]
+      marco: { W: 79.77, H: 44.87, view: [0, 0, 79.77, 44.87], crop: [24.0, 0.3, 31.5, 39.5], geo: [24.18, 17.65, 0.8123, 1.85] },
       // Puntos con render: x/y en metros dentro del edificio (0,0 = esquina superior izquierda)
       puntos: [ { titulo: 'Hall de acceso', x: 13.1, y: 20.6, img: 'assets/img/hall-pb.jpg' },
                 { titulo: 'Cocheras', x: 7.4, y: 24.8, img: 'assets/img/cocheras-pb.jpg' } ] }
@@ -1023,19 +1026,22 @@ function onFloor(fid) {
   return r;
 }
 // Encuadre: completo (16:9, con el entorno) o recortado al edificio (celular y miniatura)
-function planVB(crop) {
+function planVB(crop, f) {
+  if (f && f.marco) return (crop ? f.marco.crop : f.marco.view).slice();
   return crop ? [PL.ox - 0.6, PL.oy - 0.6, PL.bw + 1.2, PL.bh + 3] : PL.view.slice();
 }
 function planSVG(fid, o = {}) {
-  const f = floorOf(fid), vb = planVB(o.crop);
+  const f = floorOf(fid), vb = planVB(o.crop, f), M = f.marco;
   const k = o.k || vb[2] / 800;            // metros por píxel en pantalla
-  const pts = a => a.map(q => q.join(',')).join(' ');
+  const T = M ? ([x, y]) => [+(x + M.geo[0]).toFixed(3), +(M.geo[1] + (y - M.geo[3]) * M.geo[2]).toFixed(3)] : q => q;
+  const W = M ? M.W : PL.W, Hh = M ? M.H : PL.H;
+  const pts = a => a.map(q => T(q).join(',')).join(' ');
   let out = `<svg class="plansvg" viewBox="${vb.join(' ')}" preserveAspectRatio="xMidYMid ${o.fill ? 'slice' : 'meet'}" role="img" aria-label="Planta ${esc(f.nombre)}">
-    <rect x="0" y="0" width="${PL.W}" height="${PL.H}" fill="#191713"/>`;
-  if (f.planta) out += `<image href="${esc(f.planta)}" x="0" y="0" width="${PL.W}" height="${PL.H}" preserveAspectRatio="none" opacity="${o.mini ? (f.render ? .7 : .45) : (f.render ? 1 : .9)}"/>`;
-  out += `<g transform="translate(${PL.ox} ${PL.oy})">`;
+    <rect x="0" y="0" width="${W}" height="${Hh}" fill="#191713"/>`;
+  if (f.planta) out += `<image href="${esc(f.planta)}" x="0" y="0" width="${W}" height="${Hh}" preserveAspectRatio="none" opacity="${o.mini ? (f.render ? .7 : .45) : (f.render ? 1 : .9)}"/>`;
+  out += M ? '<g>' : `<g transform="translate(${PL.ox} ${PL.oy})">`;
   for (const it of onFloor(fid)) {
-    const u = it.u, st = ST[u.estado], [cx, cy] = it.c;
+    const u = it.u, st = ST[u.estado], [cx, cy] = T(it.c);
     const cls = o.hi ? (o.hi === u.uf ? 'hi' : 'dim') : '';
     const lbl = it.terr ? 'Azotea ' + u.uf : u.uf;
     out += `<g class="u ${cls}" data-uf="${esc(u.uf)}" style="--c:${st.c}" tabindex="${o.mini ? -1 : 0}" role="button" aria-label="Unidad ${esc(u.uf)}, ${st.t}">
@@ -1044,7 +1050,8 @@ function planSVG(fid, o = {}) {
       ${o.mini ? '' : `<text class="ul" x="${cx}" y="${cy + 12 * k}" style="font-size:${14 * k}px;stroke-width:${4 * k}px">${esc(lbl)}</text>`}</g>`;
   }
   if (!o.mini) (f.puntos || []).forEach((p, i) => {
-    out += `<g class="spot" data-spot="${i}" transform="translate(${p.x} ${p.y}) scale(${k})" tabindex="0" role="button" aria-label="Ver render: ${esc(p.titulo)}">
+    const [px, py] = T([p.x, p.y]);
+    out += `<g class="spot" data-spot="${i}" transform="translate(${px} ${py}) scale(${k})" tabindex="0" role="button" aria-label="Ver render: ${esc(p.titulo)}">
       <circle class="sr" r="17"/><circle class="sb" r="17"/>
       <g transform="translate(-12 -12)"><path class="si" d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle class="si" cx="12" cy="12" r="3"/></g></g>`;
   });
@@ -1060,7 +1067,7 @@ const planBox = $('#planBox');
 function renderPlan() {
   const bw = planBox.clientWidth || 800, bh = planBox.clientHeight || 600;
   // Horizontal: la imagen ocupa toda la pantalla. Vertical (celular): se ve el edificio entero.
-  const crop = bw / bh < 1.25, vb = planVB(crop), fill = !crop;
+  const crop = bw / bh < 1.25, vb = planVB(crop, floorOf(piso)), fill = !crop;
   const sc = fill ? Math.max(bw / vb[2], bh / vb[3]) : Math.min(bw / vb[2], bh / vb[3]);
   planBox.innerHTML = planSVG(piso, { k: 1 / sc, crop, fill });
   const f = floorOf(piso), us = U.filter(u => u.piso === piso), d = us.filter(u => u.estado === 'disponible').length;
@@ -1223,7 +1230,7 @@ function openUnit(uf, desdeAzotea) {
     <div class="card kv"><div><span>Tipología</span><b>${tipo(u.amb)}</b></div><div><span>Orientación</span><b>${esc(u.orient)}</b></div><div><span>Piso</span><b>${esc(f.nombre)}</b></div></div>
     <div class="card"><h4>Ambientes</h4><div class="rows"><div><span>Dormitorios</span><b>${u.dorm}</b></div><div><span>Baños</span><b>${banosTxt(u)}</b></div></div></div>
     <div class="card"><h4>Superficies</h4><div class="rows"><div><span>Cubierta</span><b>${m2(u.cub)}</b></div>${u.semi ? `<div><span>Semicubierta (balcón)</span><b>${m2(u.semi)}</b></div>` : ''}<div><span>Total</span><b>${m2(u.tot)}</b></div>${u.desc ? `<div><span>${esc(u.descTipo)}</span><b>${m2(u.desc)}</b></div>` : ''}</div></div>
-    <div class="card"><h4>Ubicación en planta</h4><div class="mini">${planSVG(u.piso, { mini: true, crop: true, hi: u.uf, k: (PL.bw + 1.2) / 360 })}</div></div>
+    <div class="card"><h4>Ubicación en planta</h4><div class="mini">${planSVG(u.piso, { mini: true, crop: true, hi: u.uf, k: planVB(true, floorOf(u.piso))[2] / 360 })}</div></div>
     <p class="sample">Superficies calculadas sobre el anteproyecto; a confirmar con el estudio.</p>`;
   $('#uThumbs')?.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (curTab !== 'galeria') { curTab = 'galeria'; renderUMedia(+b.dataset.i); } else step($('#uMedia .car'), +b.dataset.i - Math.round($('#uMedia .car').scrollLeft / $('#uMedia .car').clientWidth)); });
   $('#uShare').onclick = async () => {
