@@ -277,6 +277,21 @@ select option{background:#1b1915}
 #gThumbs button,.gthumbs button{flex:none;width:96px;aspect-ratio:16/9;border-radius:7px;overflow:hidden;border:2px solid transparent;opacity:.55;transition:opacity .2s,border-color .2s;padding:0}
 #gThumbs button.on,#gThumbs button:hover,.gthumbs button.on,.gthumbs button:hover{opacity:1}
 #gThumbs button.on,.gthumbs button.on{border-color:var(--sand)}
+#broch{flex-direction:column;gap:12px}
+#broch.on{display:flex}
+#broch .gbox{position:relative;width:min(calc(100vw - 32px),calc((100dvh - 120px) * 842 / 596),1400px);aspect-ratio:842/596;border-radius:var(--r);overflow:hidden;background:#1b1813;box-shadow:0 30px 80px rgba(0,0,0,.5);flex:none}
+#bCar{position:absolute;inset:0}
+#bCar>*{position:relative}
+#bCar img{object-fit:contain}
+#broch .glass{background:rgba(18,16,13,.5);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.14)}
+#broch .gtit{position:absolute;top:14px;left:14px;margin:0;padding:8px 16px;border-radius:12px;font:400 16px Jost,sans-serif}
+#broch .bact{position:absolute;top:14px;right:14px;display:flex;gap:8px;align-items:center}
+#broch .bbar{display:flex;gap:10px;align-items:center;max-width:min(calc(100vw - 32px),1400px)}
+#broch .bbar .gthumbs{min-width:0}
+#bDown{flex:none;min-height:46px;display:inline-flex;align-items:center;gap:8px;text-decoration:none;padding:0 18px}
+#bDown svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
+#bThumbs button{width:110px!important;aspect-ratio:842/596}
+@media (max-width:820px){#broch{padding:8px}#broch .gbox{width:calc(100vw - 16px)}#broch .bact{top:8px;right:8px}#broch .bbar{flex-direction:column;max-width:calc(100vw - 16px);width:100%}#broch .bbar .gthumbs{max-width:100%}#bThumbs button{width:80px!important}}
 #vStage video{width:100%;height:100%;object-fit:cover;background:#000;display:block}
 #vids .gtit{pointer-events:none}
 .gthumbs button{width:150px!important;position:relative}
@@ -518,6 +533,17 @@ select option{background:#1b1915}
   <div class="glass gthumbs" id="vThumbs"></div>
 </div>
 
+<div class="ov" id="broch" role="dialog" aria-modal="true">
+  <div class="gbox">
+    <div class="car" id="bCar"></div>
+    <div class="bact"><button class="ib glass" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <button class="unav prev glass" id="bPrev" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="unav next glass" id="bNext" aria-label="Siguiente"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    <span class="ucount glass" id="bCount"></span>
+  </div>
+  <div class="bbar"><div class="glass gthumbs" id="bThumbs"></div><a class="btn btn-sand" id="bDown" download="Brochure_Essenza.pdf" target="_blank"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Descargar PDF</a></div>
+</div>
+
 <div class="ov" id="avances" role="dialog" aria-modal="true"><div class="box panel">
   <div class="hd"><h2>Avances de obra</h2><button class="ib" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="avlist" id="avList"></div>
@@ -665,7 +691,8 @@ const CONFIG = {
   // Avances de obra (el más nuevo arriba): fecha, titulo, texto y media (fotos o videos)
   // ej: { fecha: 'Diciembre 2026', titulo: 'Excavación y bases', texto: '...', media: ['assets/video/avance-dic26.mp4'] }
   avances: [],
-  brochure: 'assets/brochure-essenza.pdf',   // PDF para descargar, ej: 'assets/brochure-essenza.pdf'
+  brochure: 'assets/brochure-essenza.pdf',   // PDF para descargar
+  brochurePaginas: Array.from({ length: 9 }, (_, i) => `assets/img/brochure/p-${i + 1}.jpg`),   // páginas como imagen para verlo en la web
   galeria: [   // las que tengan img vacío no se muestran
     { titulo: 'Fachada · día', img: 'assets/img/fachada-dia.jpg' }, { titulo: 'Fachada · noche', img: 'assets/img/fachada-noche.jpg' },
     { titulo: 'Hall de acceso', img: 'assets/img/hall-pb.jpg' }, { titulo: 'Cocheras', img: 'assets/img/cocheras-pb.jpg' },
@@ -1120,7 +1147,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { if (stack.length) closeOv(stack[stack.length - 1]); else { closeSearch(); closeMenu(); } }
   if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
     const d = e.key === 'ArrowRight' ? 1 : -1, last = stack[stack.length - 1];
-    if (last === 'gal') step($('#gCar'), d); else if (last === 'unit') step($('#uMedia .car'), d); else if (!last && screen === 'ext') changeVista(d);
+    if (last === 'gal') step($('#gCar'), d); else if (last === 'broch') step($('#bCar'), d); else if (last === 'unit') step($('#uMedia .car'), d); else if (!last && screen === 'ext') changeVista(d);
   }
 });
 function renderVids(i = 0) {
@@ -1137,9 +1164,20 @@ function renderAvances() {
       <div><small>${esc(a.fecha || '')}</small><h3>${esc(a.titulo || '')}</h3><p>${esc(a.texto || '')}</p></div></article>`).join('')
     : `<div class="avempty"><svg viewBox="0 0 24 24"><path d="M4 20h16M6 20V9h4v11M14 20V5h4v15M6 9l6-5"/></svg><b>Muy pronto</b><span>Acá vas a poder seguir el avance de la obra con fotos y videos actualizados.</span></div>`;
 }
-$('#brochureBtn').onclick = () => { closeMenu(); if (CONFIG.brochure) open(CONFIG.brochure, '_blank', 'noopener'); else toast('El brochure va a estar disponible muy pronto'); };
+$('#brochureBtn').onclick = () => { closeMenu(); if ((CONFIG.brochurePaginas || []).length) openSection('broch'); else if (CONFIG.brochure) open(CONFIG.brochure, '_blank', 'noopener'); else toast('El brochure va a estar disponible muy pronto'); };
+function renderBroch() {
+  const P2 = CONFIG.brochurePaginas, car = $('#bCar');
+  $('#bDown').href = CONFIG.brochure; $('#bDown').hidden = !CONFIG.brochure;
+  car.innerHTML = P2.map((g, i) => `<div>${media(g, 'Página ' + (i + 1))}</div>`).join('');
+  $('#bThumbs').innerHTML = P2.map((g, i) => `<button data-i="${i}" aria-label="Página ${i + 1}">${media(g, 'Página ' + (i + 1))}</button>`).join('');
+  car.scrollLeft = 0; counter(car, $('#bCount'));
+  const upd = car.onscroll;
+  car.onscroll = () => { upd(); const i = Math.round(car.scrollLeft / Math.max(1, car.clientWidth)); $$('#bThumbs button').forEach((b, j) => { b.classList.toggle('on', j === i); if (j === i && $('#broch').classList.contains('on')) b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }); };
+  car.onscroll();
+}
+$('#bThumbs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const car = $('#bCar'); step(car, +b.dataset.i - Math.round(car.scrollLeft / car.clientWidth)); });
 function openSection(id) {
-  if (id === 'vids') renderVids(0); if (id === 'avances') renderAvances();
+  if (id === 'broch') renderBroch(); if (id === 'vids') renderVids(0); if (id === 'avances') renderAvances();
   if (id === 'about') renderAbout();
   if (id === 'gal') renderGal(); if (id === 'amen') renderAmen(0); if (id === 'map') renderMap(); if (id === 'contact') prepContact();
   openOv(id);
@@ -1227,6 +1265,8 @@ function renderGal() {
 }
 $('#gThumbs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const car = $('#gCar'); step(car, +b.dataset.i - Math.round(car.scrollLeft / car.clientWidth)); });
 $('#gPrev').onclick = () => step($('#gCar'), -1);
+$('#bPrev').onclick = () => step($('#bCar'), -1);
+$('#bNext').onclick = () => step($('#bCar'), 1);
 $('#gNext').onclick = () => step($('#gCar'), 1);
 
 /* Amenities */
@@ -1338,7 +1378,7 @@ route();
 
 /* Atrás / Adelante (como en el navegador): guarda cada paso que da el visitante */
 const H = { list: [], i: -1, busy: false, t: 0, piso: null };
-const REC_OV = ['unit', 'gal', 'vids', 'avances', 'amen', 'map', 'about', 'contact'];
+const REC_OV = ['unit', 'gal', 'broch', 'vids', 'avances', 'amen', 'map', 'about', 'contact'];
 function curState() {
   const ov = [...stack].reverse().find(x => REC_OV.includes(x)) || '';
   return { screen, piso: H.piso || piso, vista, ov: ov === 'unit' && curU ? 'unit:' + curU.uf : ov, az: ov === 'unit' && screen === 'pisos' && (H.piso || piso) === 'az' };
