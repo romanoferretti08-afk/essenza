@@ -263,20 +263,36 @@ select option{background:#1b1915}
 /* galería / amenities / ubicación */
 #amen .box,#map .box,#about .box{height:min(780px,100%)}
 #amen .stage{flex:1;background:#0c0b09}
-#gal{flex-direction:column;gap:12px}
-#gal.on{display:flex}
-#gal .gbox{position:relative;width:min(calc(100vw - 32px),calc((100dvh - 120px) * 16 / 9),1500px);aspect-ratio:16/9;border-radius:var(--r);overflow:hidden;background:#0c0b09;box-shadow:0 30px 80px rgba(0,0,0,.5);flex:none}
+#gal,#vids{flex-direction:column;gap:12px}
+#gal.on,#vids.on{display:flex}
+#gal .gbox,#vids .gbox{position:relative;width:min(calc(100vw - 32px),calc((100dvh - 120px) * 16 / 9),1500px);aspect-ratio:16/9;border-radius:var(--r);overflow:hidden;background:#0c0b09;box-shadow:0 30px 80px rgba(0,0,0,.5);flex:none}
 #gCar{position:absolute;inset:0}
 #gCar>*{position:relative}
-#gal .glass{background:rgba(18,16,13,.5);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.14)}
-#gal .gtit{position:absolute;top:14px;left:14px;margin:0;padding:8px 16px;border-radius:12px;font:400 16px Jost,sans-serif;max-width:calc(100% - 90px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#gal .gx{position:absolute;top:14px;right:14px}
+#gal .glass,#vids .glass{background:rgba(18,16,13,.5);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.14)}
+#gal .gtit,#vids .gtit{position:absolute;top:14px;left:14px;margin:0;padding:8px 16px;border-radius:12px;font:400 16px Jost,sans-serif;max-width:calc(100% - 90px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#gal .gx,#vids .gx{position:absolute;top:14px;right:14px}
 #gal .unav,#gal .ucount{position:absolute}
-#gThumbs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;max-width:min(calc(100vw - 32px),1500px);padding:6px;border-radius:12px;flex:none}
-#gThumbs::-webkit-scrollbar{display:none}
-#gThumbs button{flex:none;width:96px;aspect-ratio:16/9;border-radius:7px;overflow:hidden;border:2px solid transparent;opacity:.55;transition:opacity .2s,border-color .2s;padding:0}
-#gThumbs button.on,#gThumbs button:hover{opacity:1}
-#gThumbs button.on{border-color:var(--sand)}
+#gThumbs,.gthumbs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;max-width:min(calc(100vw - 32px),1500px);padding:6px;border-radius:12px;flex:none}
+#gThumbs::-webkit-scrollbar,.gthumbs::-webkit-scrollbar{display:none}
+#gThumbs button,.gthumbs button{flex:none;width:96px;aspect-ratio:16/9;border-radius:7px;overflow:hidden;border:2px solid transparent;opacity:.55;transition:opacity .2s,border-color .2s;padding:0}
+#gThumbs button.on,#gThumbs button:hover,.gthumbs button.on,.gthumbs button:hover{opacity:1}
+#gThumbs button.on,.gthumbs button.on{border-color:var(--sand)}
+#vStage video{width:100%;height:100%;object-fit:cover;background:#000;display:block}
+#vids .gtit{pointer-events:none}
+.gthumbs button{width:150px!important;position:relative}
+.gthumbs button span{position:absolute;left:0;right:0;bottom:0;padding:14px 6px 4px;font-size:11px;text-align:left;background:linear-gradient(transparent,rgba(0,0,0,.75));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#avances .box{height:min(780px,100%)}
+.avlist{flex:1;overflow-y:auto;padding:16px;display:grid;gap:16px;align-content:start}
+.av{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:12px}
+.av .m{aspect-ratio:16/9;border-radius:9px;overflow:hidden;background:#0c0b09}
+.av .m video{width:100%;height:100%;object-fit:cover}
+.av small{color:var(--sand);letter-spacing:.08em;text-transform:uppercase;font-size:11px}
+.av h3{margin:6px 0 8px;font:400 20px Jost,sans-serif}
+.av p{margin:0;color:var(--mute);font-size:14px;line-height:1.55}
+.avempty{display:grid;place-items:center;text-align:center;gap:10px;padding:60px 20px;color:var(--mute)}
+.avempty svg{width:44px;height:44px;fill:none;stroke:var(--sand);stroke-width:1.4}
+.avempty b{color:var(--ink);font:400 20px Jost,sans-serif}
+@media (max-width:820px){#vids{padding:8px}#vids .gbox{width:calc(100vw - 16px)}.gthumbs{max-width:calc(100vw - 16px)}.av{grid-template-columns:1fr}}
 @media (max-width:820px){#gal{padding:8px}#gal .gbox{width:calc(100vw - 16px)}#gThumbs{max-width:calc(100vw - 16px)}#gThumbs button{width:72px}#gal .gtit{font-size:14px;padding:6px 12px;top:10px;left:10px}#gal .gx{top:10px;right:10px;width:40px;height:40px}}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chips button{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);font-size:13px}
@@ -443,14 +459,15 @@ select option{background:#1b1915}
   <div class="dlogo"><b class="mark">ESSENZA</b><small id="dAddr"></small></div>
   <nav>
     <button data-go="splash"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/></svg>Inicio</button>
-    <button data-open="about"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5zM9 10h6M9 14h6M9 18h4"/></svg>El proyecto</button>
-    <button data-go="intro"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/></svg>Intro</button>
-    <button data-go="mapa"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.3-7-12a7 7 0 0 1 14 0c0 5.7-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Vista aérea</button>
     <button data-go="ext"><svg viewBox="0 0 24 24"><path d="M4 21V8l8-5 8 5v13M9 21v-6h6v6"/></svg>Edificio</button>
-    <button data-go="pisos"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></svg>Pisos y unidades</button>
+    <button data-open="about"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5zM9 10h6M9 14h6M9 18h4"/></svg>Proyecto</button>
+    <button data-go="pisos"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></svg>Unidades</button>
     <button data-open="gal"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M21 16l-5-5-9 8"/></svg>Galería</button>
-    <button data-open="amen"><svg viewBox="0 0 24 24"><path d="M3 17c2 0 2 1.5 4.5 1.5S10 17 12 17s2 1.5 4.5 1.5S19 17 21 17"/></svg>Amenities</button>
-    <button data-open="map"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.3-7-12a7 7 0 0 1 14 0c0 5.7-7 12-7 12z"/></svg>Ubicación</button>
+    <button data-open="vids"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>Videos</button>
+    <button data-open="map"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.3-7-12a7 7 0 0 1 14 0c0 5.7-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Ubicación</button>
+    <button data-go="mapa"><svg viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg>Entorno</button>
+    <button data-open="avances"><svg viewBox="0 0 24 24"><path d="M4 20h16M6 20V9h4v11M14 20V5h4v15M6 9l6-5"/></svg>Avances</button>
+    <button id="brochureBtn"><svg viewBox="0 0 24 24"><path d="M4 5c3-1 5-1 8 1 3-2 5-2 8-1v14c-3-1-5-1-8 1-3-2-5-2-8-1zM12 6v14"/></svg>Brochure</button>
     <button data-open="contact"><svg viewBox="0 0 24 24"><path d="M4 6h16v12H4zM4 7l8 6 8-6"/></svg>Contacto</button>
   </nav>
   <div class="foot" id="dFoot"></div>
@@ -490,6 +507,20 @@ select option{background:#1b1915}
   <div class="hd"><h2>Amenities</h2><div class="chips" id="aChips"></div><button class="ib" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="stage" id="aStage"></div>
   <div class="cap" id="aCap"></div>
+</div></div>
+
+<div class="ov" id="vids" role="dialog" aria-modal="true">
+  <div class="gbox">
+    <div id="vStage" style="position:absolute;inset:0"></div>
+    <h2 class="gtit glass" id="vTitle">Videos</h2>
+    <button class="ib glass gx" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="glass gthumbs" id="vThumbs"></div>
+</div>
+
+<div class="ov" id="avances" role="dialog" aria-modal="true"><div class="box panel">
+  <div class="hd"><h2>Avances de obra</h2><button class="ib" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="avlist" id="avList"></div>
 </div></div>
 
 <div class="ov" id="about" role="dialog" aria-modal="true"><div class="box panel">
@@ -627,6 +658,14 @@ const CONFIG = {
     { n: 17, nombre: 'Francia', linea: [0, 1374, 1062, 1374] , t: 0.4 },
     { n: 20, nombre: '', linea: [2537, 140, 2537, 870], t: 0.5 }
   ],
+  // Videos del menú: titulo, src (mp4) y poster (imagen mientras carga)
+  videos: [
+    { titulo: 'Intro · ESSENZA', src: 'assets/video/intro.mp4', poster: 'assets/img/intro-poster.jpg' }
+  ],
+  // Avances de obra (el más nuevo arriba): fecha, titulo, texto y media (fotos o videos)
+  // ej: { fecha: 'Diciembre 2026', titulo: 'Excavación y bases', texto: '...', media: ['assets/video/avance-dic26.mp4'] }
+  avances: [],
+  brochure: '',   // PDF para descargar, ej: 'assets/brochure-essenza.pdf'
   galeria: [   // las que tengan img vacío no se muestran
     { titulo: 'Fachada · día', img: 'assets/img/fachada-dia.jpg' }, { titulo: 'Fachada · noche', img: 'assets/img/fachada-noche.jpg' },
     { titulo: 'Hall de acceso', img: 'assets/img/hall-pb.jpg' }, { titulo: 'Cocheras', img: 'assets/img/cocheras-pb.jpg' },
@@ -1084,7 +1123,23 @@ document.addEventListener('keydown', e => {
     if (last === 'gal') step($('#gCar'), d); else if (last === 'unit') step($('#uMedia .car'), d); else if (!last && screen === 'ext') changeVista(d);
   }
 });
+function renderVids(i = 0) {
+  const V = CONFIG.videos, v = V[i]; if (!v) return;
+  $('#vStage').innerHTML = `<video src="${esc(v.src)}" poster="${esc(v.poster || '')}" controls playsinline autoplay></video>`;
+  $('#vTitle').textContent = v.titulo;
+  $('#vThumbs').hidden = V.length < 2;
+  $('#vThumbs').innerHTML = V.map((x, j) => `<button data-i="${j}" class="${j === i ? 'on' : ''}" aria-label="${esc(x.titulo)}">${media(x.poster, x.titulo)}<span>${esc(x.titulo)}</span></button>`).join('');
+}
+$('#vThumbs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) renderVids(+b.dataset.i); });
+function renderAvances() {
+  const A = CONFIG.avances;
+  $('#avList').innerHTML = A.length ? A.map(a => `<article class="av"><div class="m">${(a.media || []).length ? (isVid(a.media[0]) ? `<video src="${esc(a.media[0])}" controls playsinline preload="metadata"></video>` : media(a.media[0], a.titulo)) : ''}</div>
+      <div><small>${esc(a.fecha || '')}</small><h3>${esc(a.titulo || '')}</h3><p>${esc(a.texto || '')}</p></div></article>`).join('')
+    : `<div class="avempty"><svg viewBox="0 0 24 24"><path d="M4 20h16M6 20V9h4v11M14 20V5h4v15M6 9l6-5"/></svg><b>Muy pronto</b><span>Acá vas a poder seguir el avance de la obra con fotos y videos actualizados.</span></div>`;
+}
+$('#brochureBtn').onclick = () => { closeMenu(); if (CONFIG.brochure) open(CONFIG.brochure, '_blank', 'noopener'); else toast('El brochure va a estar disponible muy pronto'); };
 function openSection(id) {
+  if (id === 'vids') renderVids(0); if (id === 'avances') renderAvances();
   if (id === 'about') renderAbout();
   if (id === 'gal') renderGal(); if (id === 'amen') renderAmen(0); if (id === 'map') renderMap(); if (id === 'contact') prepContact();
   openOv(id);
@@ -1283,7 +1338,7 @@ route();
 
 /* Atrás / Adelante (como en el navegador): guarda cada paso que da el visitante */
 const H = { list: [], i: -1, busy: false, t: 0, piso: null };
-const REC_OV = ['unit', 'gal', 'amen', 'map', 'about', 'contact'];
+const REC_OV = ['unit', 'gal', 'vids', 'avances', 'amen', 'map', 'about', 'contact'];
 function curState() {
   const ov = [...stack].reverse().find(x => REC_OV.includes(x)) || '';
   return { screen, piso: H.piso || piso, vista, ov: ov === 'unit' && curU ? 'unit:' + curU.uf : ov, az: ov === 'unit' && screen === 'pisos' && (H.piso || piso) === 'az' };
