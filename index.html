@@ -467,13 +467,13 @@ select option{background:#1b1915}
 
 <div id="search" class="panel" role="dialog" aria-label="Buscar unidades">
   <div class="fgrid">
-    <label class="f">Tipología<select id="fTip"></select></label>
-    <label class="f">Orientación<select id="fOri"></select></label>
+    <label class="f">Ambientes<select id="fTip"></select></label>
+    <label class="f" hidden>Orientación<select id="fOri"></select></label>
     <label class="f">Piso<select id="fPiso"></select></label>
-    <label class="f">Dormitorios<select id="fDorm"></select></label>
-    <div class="f range"><span id="supLbl" style="font-size:12px;color:var(--mute)"></span>
+    <label class="f" hidden>Dormitorios<select id="fDorm"></select></label>
+    <div class="f range" hidden><span id="supLbl" style="font-size:12px;color:var(--mute)"></span>
       <div class="dual"><div class="trk"></div><div class="sel" id="supSel"></div><input type="range" id="supMin" aria-label="Superficie mínima"><input type="range" id="supMax" aria-label="Superficie máxima"></div></div>
-    <label class="sw"><input type="checkbox" id="fDisp">Solo unidades disponibles</label>
+    <label class="sw" hidden><input type="checkbox" id="fDisp">Solo unidades disponibles</label>
   </div>
   <div class="count" id="rCount"></div>
   <div id="results"></div>
@@ -1346,7 +1346,7 @@ $('#cform').addEventListener('submit', async e => {
 /* Buscador */
 const sups = U.map(u => u.tot), sMin = Math.floor(Math.min(...sups)), sMax = Math.ceil(Math.max(...sups));
 const opts = (el, first, vals) => { el.innerHTML = `<option value="">${first}</option>` + vals.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join(''); };
-opts($('#fTip'), 'Todas', [...new Set(U.map(u => u.amb))].sort().map(n => [n, tipo(n)]));
+opts($('#fTip'), 'Todos', [...new Set(U.map(u => u.amb))].sort().map(n => [n, tipo(n)]));
 opts($('#fOri'), 'Todas', [...new Set(U.map(u => u.orient))].map(o => [o, o]));
 opts($('#fPiso'), 'Todos', CONFIG.pisos.filter(f => U.some(u => u.piso === f.id)).map(f => [f.id, f.nombre]));
 opts($('#fDorm'), 'Todos', [...new Set(U.map(u => u.dorm))].sort().map(n => [n, n === 0 ? 'Sin dormitorio' : n]));
