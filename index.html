@@ -7,7 +7,7 @@
 <meta name="description" content="ESSENZA: showroom virtual con vistas del edificio, plantas por piso y disponibilidad de unidades.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Inter:wght@400;500;600&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE  sereno, inmobiliario premium: el edificio habla, la interfaz susurra
    IDEA   la maqueta de sala de ventas: el edificio entero, se elige un piso y se ve la planta desde arriba
@@ -318,35 +318,51 @@ select option{background:#1b1915}
 #vids .gtit{pointer-events:none}
 .gthumbs button{width:150px!important;position:relative}
 .gthumbs button span{position:absolute;left:0;right:0;bottom:0;padding:14px 6px 4px;font-size:11px;text-align:left;background:linear-gradient(transparent,rgba(0,0,0,.75));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#avances{flex-direction:column;gap:12px}
-#avances.on{display:flex}
-.obox{position:relative;flex:none;width:min(calc(100vw - 32px),calc((100dvh - 172px) * 16 / 9),1500px);aspect-ratio:16/9;border-radius:var(--r);overflow:hidden;background:#0c0b09;box-shadow:0 30px 80px rgba(0,0,0,.5)}
-.obox img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .55s ease}
-.obox img.on{opacity:1}
-.obox::after{content:'';position:absolute;inset:auto 0 0;height:46%;background:linear-gradient(transparent,rgba(8,7,6,.78));pointer-events:none}
-#avances .glass{background:rgba(18,16,13,.5);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.14)}
-.obox h2{position:absolute;top:14px;left:14px;z-index:2;margin:0;padding:8px 16px;border-radius:12px;font:400 16px Jost,sans-serif}
-.obox .ib{position:absolute;top:14px;right:14px;z-index:2}
-.otxt{position:absolute;left:28px;right:28px;bottom:22px;z-index:2;display:flex;align-items:flex-end;gap:24px}
-.otxt .pc{font:300 clamp(54px,8vw,104px)/.86 Jost,sans-serif;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
-.otxt .pc i{font-style:normal;font-size:.42em;margin-left:.08em;color:var(--sand)}
-.otxt b{display:block;font:400 clamp(18px,2vw,25px) Jost,sans-serif;color:#fff}
-.otxt p{margin:4px 0 0;max-width:52ch;font-size:14px;line-height:1.5;color:rgba(255,255,255,.78)}
-.obar{flex:none;width:min(calc(100vw - 32px),calc((100dvh - 172px) * 16 / 9),1500px);display:flex;align-items:center;gap:18px;padding:14px 20px 12px;border-radius:14px}
-.oplay{flex:none;width:46px;height:46px;border-radius:50%;background:var(--sand);color:#1b1610;display:grid;place-items:center}
-.oplay svg{width:20px;height:20px;fill:currentColor}
-.osl{flex:1;min-width:0}
-.osl input{display:block;width:100%;height:28px;margin:0;background:none;-webkit-appearance:none;appearance:none;cursor:grab}
-.osl input::-webkit-slider-runnable-track{height:6px;border-radius:9px;background:linear-gradient(90deg,var(--sand) var(--p,0%),rgba(255,255,255,.2) var(--p,0%))}
-.osl input::-moz-range-track{height:6px;border-radius:9px;background:linear-gradient(90deg,var(--sand) var(--p,0%),rgba(255,255,255,.2) var(--p,0%))}
-.osl input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:#fff;border:5px solid var(--sand);box-shadow:0 2px 10px rgba(0,0,0,.5)}
-.osl input::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:5px solid var(--sand)}
-.osl input:focus-visible{outline:2px solid var(--sand);outline-offset:3px;border-radius:8px}
-.otk{display:flex;justify-content:space-between;padding:0 1px}
-.otk button{width:26px;margin:0 -1px;padding:4px 0;font-size:12px;color:var(--mute);text-align:center;font-variant-numeric:tabular-nums}
-.otk button.on{color:var(--ink);font-weight:600}
-.otk button.hoy{color:var(--sand);font-weight:600}
-@media (max-width:820px){#avances{padding:8px}.obox{width:calc(100vw - 16px);aspect-ratio:4/5;max-height:calc(100dvh - 130px)}.obar{width:calc(100vw - 16px);padding:12px 12px 8px;gap:12px}.otxt{left:16px;right:16px;bottom:16px;flex-direction:column;align-items:flex-start;gap:10px}.otk button{font-size:10.5px;width:24px}}
+#avances{padding:0}
+.owrap{--oi:#1e1d1b;--ob:#7d5a3a;--ol:#ded7ca;--om:#6b655b;position:absolute;inset:0;overflow-y:auto;background:#f2eee7;color:var(--oi);font-family:Montserrat,Inter,sans-serif}
+.oin{max-width:1120px;margin:0 auto;padding:44px 32px 48px}
+.owrap .ib{position:fixed;top:18px;right:22px;z-index:3;background:#fffdf9;color:var(--oi);border:1px solid var(--ol);border-radius:12px}
+.owrap .ib:hover{background:#fff}
+.oey{margin:0 0 8px;font-size:12px;font-weight:600;letter-spacing:.2em;color:var(--ob);text-transform:uppercase}
+.oin h2{margin:0;font:300 clamp(32px,4.4vw,46px)/1.1 Montserrat,sans-serif;color:var(--oi)}
+.olead{margin:12px 0 0;max-width:54ch;font-size:15px;line-height:1.6;color:#3f3b35}
+.onow{display:flex;align-items:flex-end;gap:16px;margin:34px 0 22px}
+.onow .n{font:300 clamp(64px,8vw,88px)/.84 Montserrat,sans-serif;letter-spacing:-.04em}
+.onow .n i{font-style:normal;font-size:.46em;color:var(--ob);margin-left:.06em}
+.onow span.l{display:block;font-size:13px;font-weight:500;letter-spacing:.12em;text-transform:uppercase}
+.obad{display:inline-block;margin-top:7px;padding:4px 9px;border-radius:3px;background:var(--oi);color:#fff;font-size:11.5px;letter-spacing:.03em}
+.otr{position:relative;height:8px;margin:0 8px;border-radius:9px;background:linear-gradient(90deg,var(--ob) var(--p),var(--ol) var(--p));transition:--p .4s}
+.otr{cursor:grab;touch-action:pan-y;user-select:none}
+.otr::after{content:'';position:absolute;inset:-14px -8px;z-index:0}
+.otr button{z-index:1;border-radius:50%;position:absolute;top:50%;width:32px;height:32px;transform:translate(-50%,-50%);display:grid;place-items:center}
+.otr button::before{content:'';width:13px;height:13px;border-radius:50%;background:#fbf9f5;border:2px solid #c9c0b0;transition:transform .2s}
+.otr button.pub::before{background:var(--oi);border-color:var(--oi)}
+.otr button.on::before{transform:scale(1.45);box-shadow:0 0 0 4px rgba(125,90,58,.25)}
+.oends{display:flex;justify-content:space-between;margin:12px 8px 0;font-size:12px;color:var(--om)}
+.oin h3{margin:32px 0 14px;font:600 16px Montserrat,sans-serif}
+.ocs{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px}
+.ocs button{padding:11px 4px;border-radius:4px;border:1px solid #cfc6b6;background:#fdfbf7;color:var(--oi);text-align:center;transition:background .2s,box-shadow .2s}
+.ocs button b{display:block;font-size:15px;font-weight:600}
+.ocs button small{display:block;margin-top:3px;font-size:10.5px;color:var(--om)}
+.ocs button:hover{background:#fff;border-color:var(--ob)}
+.ocs button.pub{background:var(--oi);border-color:var(--oi);color:#fff}
+.ocs button.pub small{color:#d8b98a}
+.ocs button.on{box-shadow:0 0 0 2px #f2eee7,0 0 0 4px var(--ob)}
+.owrap button:focus-visible{outline:2px solid var(--ob);outline-offset:3px}
+.ocard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:32px;margin-top:32px;padding:32px;border:1px solid var(--ol);border-radius:4px;background:#fcfaf6}
+.ocard .pc{font:300 52px/1 Montserrat,sans-serif;color:var(--ob);letter-spacing:-.03em}
+.ocard h4{margin:14px 0 0;font:400 25px/1.25 Montserrat,sans-serif;text-wrap:balance}
+.ocard .st{margin:12px 0;font-size:12px;font-weight:500;letter-spacing:.1em;color:var(--om);text-transform:uppercase}
+.ocard p{margin:0;font-size:15px;line-height:1.65;color:#3f3b35}
+.omed{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.om0{grid-column:1/-1;position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:4px;background:#e6e1d6}
+.om0 img,.om0 video,.of img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.om0 img{animation:oin .5s ease}
+@keyframes oin{from{opacity:0}}
+.om0 span{position:absolute;left:12px;bottom:12px;padding:5px 10px;border-radius:3px;background:rgba(30,29,27,.78);color:#fff;font-size:11.5px}
+.of{position:relative;aspect-ratio:4/3;overflow:hidden;border-radius:4px;background:#e6e1d6;display:grid;place-content:center;justify-items:center;gap:9px;font-size:12px;color:var(--om)}
+.of svg{width:32px;height:32px;fill:none;stroke:#57524a;stroke-width:1.3;stroke-linejoin:round}
+@media (max-width:820px){.oin{padding:26px 18px 32px}.owrap .ib{top:12px;right:12px}.ocs{display:flex;overflow-x:auto;margin:0 -18px;padding:5px 18px 8px;scrollbar-width:none}.ocs button{flex:none;width:92px}.ocard{grid-template-columns:1fr;gap:22px;padding:20px}.omed{order:-1}.oin h2{padding-right:48px}}
 @media (max-width:820px){#vids{padding:8px}#vids .gbox{width:calc(100vw - 16px)}.gthumbs{max-width:calc(100vw - 16px)}.av{grid-template-columns:1fr}}
 @media (max-width:820px){#gal{padding:8px}#gal .gbox{width:calc(100vw - 16px)}#gThumbs{max-width:calc(100vw - 16px)}#gThumbs button{width:72px}#gal .gtit{font-size:14px;padding:6px 12px;top:10px;left:10px}#gal .gx{top:10px;right:10px;width:40px;height:40px}}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
@@ -582,16 +598,20 @@ select option{background:#1b1915}
   <div class="bbar"><div class="glass gthumbs" id="bThumbs"></div><a class="btn btn-sand" id="bDown" download="Brochure_Essenza.pdf" target="_blank"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Descargar PDF</a></div>
 </div>
 
-<div class="ov" id="avances" role="dialog" aria-modal="true">
-  <div class="obox"><div id="oImgs"></div>
-    <h2 class="glass">Avance de obra <small style="font:400 12px Inter,sans-serif;opacity:.7">· etapas ilustrativas</small></h2>
-    <button class="ib glass" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    <div class="otxt"><span class="pc"><span id="oPc">0</span><i>%</i></span><div><b id="oTit"></b><p id="oTx"></p></div></div>
+<div class="ov" id="avances" role="dialog" aria-modal="true" aria-label="Avance de obra"><div class="owrap">
+  <button class="ib" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="oin">
+    <p class="oey">ESSENZA · Castelar Norte</p>
+    <h2>Avance de obra</h2>
+    <p class="olead">Seguí cómo va tu casa en altura. Cada 10% de avance publicamos una actualización con fotos, video y un resumen de lo realizado.</p>
+    <div class="onow"><span class="n"><span id="oPc"></span><i>%</i></span><div><span class="l">de avance de obra</span><span class="obad" id="oEj">Datos de ejemplo</span></div></div>
+    <div class="otr" id="oTr"></div>
+    <div class="oends"><span>0% · Inicio</span><span>100% · Entrega</span></div>
+    <h3>Las 10 etapas</h3>
+    <div class="ocs" id="oCs"></div>
+    <div class="ocard" id="oCard" aria-live="polite"></div>
   </div>
-  <div class="obar glass"><button class="oplay" id="oPlay" aria-label="Reproducir"></button>
-    <div class="osl"><input type="range" id="oR" min="0" max="100" step="10" value="0" aria-label="Avance de la obra"><div class="otk" id="oTk"></div></div>
-  </div>
-</div>
+</div></div>
 
 <div class="ov" id="about" role="dialog" aria-modal="true"><div class="box panel">
   <div class="hd"><h2>El proyecto</h2><button class="ib" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -742,10 +762,9 @@ const CONFIG = {
   videos: [
     { titulo: 'Intro · ESSENZA', src: 'assets/video/intro.mp4', poster: 'assets/img/intro-poster.jpg' }
   ],
-  // Avance de obra: una imagen cada 10 %. Para cambiar una, reemplazá su img (render o foto real).
-  // actual: porcentaje real de hoy (ej: 20). Con un número, el slider arranca ahí y lo marca como "Hoy".
-  obra: { actual: null, etapas: [
-    { pct: 0, titulo: 'Terreno', texto: 'El punto de partida: el lote y el proyecto listo para empezar.', img: 'assets/img/obra/obra-0.jpg' },
+  // Avance de obra. actual: último porcentaje publicado. ejemplo: true muestra el cartel "Datos de ejemplo".
+  // En cada etapa se puede sumar: fecha: 'Marzo 2027', video: 'assets/video/avance-30.mp4', fotos: ['assets/img/obra/foto1.jpg', '...']
+  obra: { actual: 30, ejemplo: true, etapas: [
     { pct: 10, titulo: 'Fundaciones', texto: 'Excavación, bases y vigas de fundación.', img: 'assets/img/obra/obra-10.jpg' },
     { pct: 20, titulo: 'Estructura de planta baja', texto: 'Columnas y losa sobre planta baja.', img: 'assets/img/obra/obra-20.jpg' },
     { pct: 30, titulo: 'Estructura del 1° piso', texto: 'La estructura llega al primer piso.', img: 'assets/img/obra/obra-30.jpg' },
@@ -1219,7 +1238,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { if (stack.length) closeOv(stack[stack.length - 1]); else { closeSearch(); closeMenu(); } }
   if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
     const d = e.key === 'ArrowRight' ? 1 : -1, last = stack[stack.length - 1];
-    if (last === 'avances') { stopObra(); setObra(oI + d); } else if (last === 'gal') step($('#gCar'), d); else if (last === 'broch') step($('#bCar'), d); else if (last === 'unit') step($('#uMedia .car'), d); else if (!last && screen === 'ext') changeVista(d);
+    if (last === 'avances') { document.activeElement.blur(); setObra(oI + d); } else if (last === 'gal') step($('#gCar'), d); else if (last === 'broch') step($('#bCar'), d); else if (last === 'unit') step($('#uMedia .car'), d); else if (!last && screen === 'ext') changeVista(d);
   }
 });
 function renderVids(i = 0) {
@@ -1230,32 +1249,34 @@ function renderVids(i = 0) {
   $('#vThumbs').innerHTML = V.map((x, j) => `<button data-i="${j}" class="${j === i ? 'on' : ''}" aria-label="${esc(x.titulo)}">${media(x.poster, x.titulo)}<span>${esc(x.titulo)}</span></button>`).join('');
 }
 $('#vThumbs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) renderVids(+b.dataset.i); });
-const OB = CONFIG.obra, O_PLAY = '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg>', O_PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
-let oT = 0, oI = 0;
-function stopObra() { clearInterval(oT); oT = 0; $('#oPlay').innerHTML = O_PLAY; $('#oPlay').setAttribute('aria-label', 'Reproducir'); }
+const OB = CONFIG.obra; let oI = 0;
+const oPub = e => e.pct <= OB.actual;
 function setObra(i) {
-  oI = Math.max(0, Math.min(OB.etapas.length - 1, i)); const e = OB.etapas[oI];
-  $$('#oImgs img').forEach((m, j) => m.classList.toggle('on', j <= oI));
-  $('#oPc').textContent = e.pct; $('#oTit').textContent = e.titulo; $('#oTx').textContent = e.texto;
-  const r = $('#oR'); r.value = e.pct; r.style.setProperty('--p', e.pct + '%'); r.setAttribute('aria-valuetext', e.pct + ' %, ' + e.titulo);
-  $$('#oTk button').forEach((b, j) => b.classList.toggle('on', j === oI));
+  oI = Math.max(0, Math.min(OB.etapas.length - 1, i)); const e = OB.etapas[oI], pub = oPub(e);
+  $$('#oTr button, #oCs button').forEach(b => { const on = +b.dataset.i === oI; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  const c = $('#oCs').children[oI], w = $('#oCs'); if (w.scrollWidth > w.clientWidth) w.scrollTo({ left: c.offsetLeft - w.offsetLeft - w.clientWidth / 2 + c.offsetWidth / 2, behavior: 'smooth' });
+  const cam = '<svg viewBox="0 0 24 24"><path d="M3 8h4l1.5-2.5h7L17 8h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg>';
+  $('#oCard').innerHTML = `<div><div class="pc">${e.pct}%</div><h4>${esc(e.titulo)}</h4><div class="st">${pub ? 'Publicado' + (e.fecha ? ' · ' + esc(e.fecha) : '') : 'Próximamente'}</div><p>${esc(e.texto)}</p></div>
+    <div class="omed"><div class="om0">${e.video && pub ? `<video src="${esc(e.video)}" poster="${esc(e.img)}" controls playsinline preload="metadata"></video>` : `<img src="${esc(e.img)}" alt="${esc(e.titulo)}"><span>Imagen ilustrativa de la etapa</span>`}</div>
+    ${pub ? [0, 1].map(k => `<div class="of">${e.fotos && e.fotos[k] ? `<img src="${esc(e.fotos[k])}" alt="Foto ${k + 1} de la obra al ${e.pct}%">` : cam + `<span>Foto ${k + 1}</span>`}</div>`).join('') : ''}</div>`;
 }
 function renderAvances() {
-  if (!$('#oImgs').children.length) {
-    $('#oImgs').innerHTML = OB.etapas.map(e => `<img src="${esc(e.img)}" alt="${esc(e.titulo)}">`).join('');
-    $('#oTk').innerHTML = OB.etapas.map((e, i) => `<button data-i="${i}" class="${e.pct === OB.actual ? 'hoy' : ''}">${e.pct === OB.actual ? 'Hoy' : e.pct}</button>`).join('');
+  if (!$('#oCs').children.length) {
+    $('#oPc').textContent = OB.actual; $('#oEj').hidden = !OB.ejemplo; $('#oTr').style.setProperty('--p', OB.actual + '%');
+    $('#oTr').innerHTML = OB.etapas.map((e, i) => `<button data-i="${i}" class="${oPub(e) ? 'pub' : ''}" style="left:${e.pct}%" aria-label="${e.pct}%, ${esc(e.titulo)}"></button>`).join('');
+    $('#oCs').innerHTML = OB.etapas.map((e, i) => `<button data-i="${i}" class="${oPub(e) ? 'pub' : ''}"><b>${e.pct}%</b><small>${oPub(e) ? 'Publicado' : 'Próximamente'}</small></button>`).join('');
+    OB.etapas.forEach(e => { new Image().src = e.img; });
   }
-  stopObra(); setObra(OB.actual == null ? 0 : Math.max(0, OB.etapas.findIndex(e => e.pct === OB.actual)));
+  requestAnimationFrame(() => { $('.owrap').scrollTop = 0; setObra(Math.max(0, OB.etapas.findIndex(e => e.pct === OB.actual))); });
 }
-$('#oR').addEventListener('input', e => { stopObra(); setObra(Math.round(e.target.value / 10)); });
-$('#oR').addEventListener('keydown', e => { if (e.key.startsWith('Arrow') && !e.altKey) e.stopPropagation(); });
-$('#oTk').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { stopObra(); setObra(+b.dataset.i); } });
-$('#oPlay').onclick = () => {
-  if (oT) return stopObra();
-  if (oI === OB.etapas.length - 1) setObra(0);
-  $('#oPlay').innerHTML = O_PAUSE; $('#oPlay').setAttribute('aria-label', 'Pausar');
-  oT = setInterval(() => { if (!$('#avances').classList.contains('on')) return stopObra(); setObra(oI + 1); if (oI === OB.etapas.length - 1) stopObra(); }, 1100);
-};
+['#oTr', '#oCs'].forEach(s => $(s).addEventListener('click', e => { const b = e.target.closest('button'); if (b) setObra(+b.dataset.i); }));
+{ // arrastrar la barra
+  const t = $('#oTr'); let drag = false;
+  const mv = e => { const r = t.getBoundingClientRect(), i = Math.max(0, Math.min(9, Math.round((e.clientX - r.left) / r.width * 10) - 1)); if (i !== oI) setObra(i); };
+  t.addEventListener('pointerdown', e => { drag = true; mv(e); });
+  addEventListener('pointermove', e => { if (drag) mv(e); });
+  ['pointerup', 'pointercancel'].forEach(n => addEventListener(n, () => { drag = false; }));
+}
 $('#brochureBtn').onclick = () => { closeMenu(); if ((CONFIG.brochurePaginas || []).length) openSection('broch'); else if (CONFIG.brochure) open(CONFIG.brochure, '_blank', 'noopener'); else toast('El brochure va a estar disponible muy pronto'); };
 function renderBroch() {
   const P2 = CONFIG.brochurePaginas, car = $('#bCar');
