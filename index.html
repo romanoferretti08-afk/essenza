@@ -81,6 +81,10 @@ a.btn{text-decoration:none}
 #ext svg text{font-family:Jost,sans-serif}
 .zone{fill:var(--sand);fill-opacity:0;stroke:var(--sand);stroke-opacity:0;stroke-width:2;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill-opacity .25s,stroke-opacity .25s}
 .zone:hover,.zone.hl{fill-opacity:.2;stroke-opacity:.9}
+.zg .zone{fill:#ffe2a8;stroke:#ffd98f;stroke-width:5;stroke-linejoin:round}
+.zg .zone:hover{fill-opacity:.13;stroke-opacity:1;filter:drop-shadow(0 0 16px rgba(255,205,120,.95))}
+.zdim{fill:#0b0a08;fill-rule:evenodd;opacity:0;pointer-events:none;transition:opacity .25s}
+.zg:hover .zdim{opacity:.62}
 .arrow{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:rgba(239,232,220,.88);color:#1b1610;z-index:5}
 .arrow svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
 .arrow.prev{left:16px}.arrow.next{right:16px}
@@ -970,7 +974,7 @@ function renderExt() {
   const v = (innerWidth / innerHeight < 0.9 && base.vertical) ? { ...base, ...base.vertical } : base;
   extOrient = v === base ? 'h' : 'v';
   if (v.img) {
-    const zones = (v.zonas || []).map(z => `<polygon class="zone" data-piso="${esc(z.piso)}" points="${z.poly.map(p => p.join(',')).join(' ')}"/>`).join('');
+    const zones = (v.zonas || []).map(z => `<g class="zg"><path class="zdim" d="M0 0H${v.w}V${v.h}H0ZM${z.poly.map(p => p.join(' ')).join('L')}Z"/><polygon class="zone" data-piso="${esc(z.piso)}" points="${z.poly.map(p => p.join(',')).join(' ')}"/></g>`).join('');
     stage.innerHTML = `<svg class="fill" viewBox="0 0 ${v.w} ${v.h}" preserveAspectRatio="xMidYMid slice"><image href="${esc(v.img)}" width="${v.w}" height="${v.h}"/>${zones}</svg>`;
   } else stage.innerHTML = scene(vista, true);
   $('#vName').textContent = `${v.nombre}  ·  ${vista + 1}/${CONFIG.vistas.length}${v.img ? '' : '  ·  falta render'}`;
