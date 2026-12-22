@@ -1243,7 +1243,7 @@ function renderPlan() {
   $('#fTitle').innerHTML = `${esc(f.nombre)}<small>${us.length ? `${d} de ${us.length} unidades disponibles` : esc(floorNote(f))}</small>`;
 }
 function renderFloors() {
-  $('#floors').innerHTML = '<h3>Pisos</h3>' + CONFIG.pisos.map(f => {
+  $('#floors').innerHTML = '<h3>Pisos</h3>' + [...CONFIG.pisos].reverse().map(f => {
     const d = U.filter(u => u.piso === f.id && u.estado === 'disponible').length;
     return `<button data-f="${esc(f.id)}" class="${f.id === piso ? 'on' : ''}" aria-pressed="${f.id === piso}">${esc(f.corto)}${d ? `<small>●${d}</small>` : ''}</button>`;
   }).join('');
