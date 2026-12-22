@@ -528,11 +528,18 @@ select option{background:#1b1915}
 #planBox .u:hover .uo,#planBox .u:focus-visible .uo{fill-opacity:.05}
 @media (max-width:389px){#searchBtn{position:fixed!important;left:166px!important;transform:none!important}}
 
-/* Buscador: botón Solo disponibles */
-#fDisp{align-self:end;height:44px;padding:0 12px;display:flex;align-items:center;justify-content:center;gap:4px;border:1px solid var(--line);border-radius:10px;font-size:14px;font-weight:500;color:var(--ink);white-space:nowrap;transition:background-color .2s,color .2s,border-color .2s}
-#fDisp[aria-pressed=true]{background:var(--sand);border-color:var(--sand);color:#1b1610}
-#fDisp[aria-pressed=true] .dot{background:#2f7a45}
-@media (hover:hover){#fDisp:hover{background:var(--sand);border-color:var(--sand);color:#1b1610}#fDisp:hover .dot{background:#2f7a45}}
+/* Buscador: interruptor Solo disponibles (apagado = gris, encendido = verde con tilde) */
+#fDisp{align-self:end;height:44px;padding:0 10px 0 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);border-radius:10px;font-size:14px;font-weight:500;color:var(--mute);white-space:nowrap;transition:background-color .2s,color .2s,border-color .2s}
+.swt{position:relative;flex:none;width:38px;height:22px;border-radius:99px;background:rgba(255,255,255,.2);transition:background-color .2s}
+.swt::before{content:'';position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#efe8dc;transition:transform .2s}
+.swt::after{content:'';position:absolute;left:23.5px;top:6px;width:4px;height:7px;border:solid #1f6b38;border-width:0 2px 2px 0;transform:rotate(45deg);opacity:0;transition:opacity .2s}
+#fDisp[aria-pressed=true]{background:rgba(134,190,140,.2);border-color:var(--ok);color:var(--ink);font-weight:600}
+#fDisp[aria-pressed=true] .swt{background:#3f9a5a}
+#fDisp[aria-pressed=true] .swt::before{transform:translateX(16px);background:#fff}
+#fDisp[aria-pressed=true] .swt::after{opacity:1}
+@media (hover:hover){#fDisp[aria-pressed=false]:hover{background:var(--sand);border-color:var(--sand);color:#1b1610}#fDisp[aria-pressed=false]:hover .swt{background:rgba(27,22,16,.4)}#fDisp[aria-pressed=true]:hover{background:rgba(134,190,140,.32)}}
+.sc{display:none}
+@media (max-width:440px){#fDisp .so{display:none}#fDisp .sc{display:inline}}
 @media (max-width:600px){#search .fgrid{grid-template-columns:1fr 1fr}}
 </style>
 </head>
@@ -618,7 +625,7 @@ select option{background:#1b1915}
     <label class="f">Ambientes<select id="fTip"></select></label>
     <label class="f">Piso<select id="fPiso"></select></label>
     <label class="f">Disposición<select id="fOri"></select></label>
-    <button type="button" id="fDisp" aria-pressed="false"><i class="dot" style="--c:var(--ok)"></i>Solo disponibles</button>
+    <button type="button" id="fDisp" aria-label="Solo disponibles" aria-pressed="false"><span><span class="so">Solo d</span><span class="sc">D</span>isponibles</span><i class="swt"></i></button>
     <label class="f" hidden>Dormitorios<select id="fDorm"></select></label>
     <div class="f range" hidden><span id="supLbl" style="font-size:12px;color:var(--mute)"></span>
       <div class="dual"><div class="trk"></div><div class="sel" id="supSel"></div><input type="range" id="supMin" aria-label="Superficie mínima"><input type="range" id="supMax" aria-label="Superficie máxima"></div></div>
@@ -1589,7 +1596,7 @@ function filter() {
   $('#supSel').style.left = ((a - sMin) / span * 100) + '%'; $('#supSel').style.right = (100 - (b - sMin) / span * 100) + '%';
   const tp = $('#fTip').value, or = $('#fOri').value, pi = $('#fPiso').value, dr = $('#fDorm').value, disp = $('#fDisp').getAttribute('aria-pressed') === 'true';
   const r = U.filter(u => (!tp || u.amb == tp) && (!or || u.orient === or) && (!pi || u.piso === pi) && (dr === '' || u.dorm == dr) && u.tot >= a && u.tot <= b && (!disp || u.estado === 'disponible'));
-  $('#rCount').textContent = r.length === 1 ? '1 unidad' : `${r.length} unidades`;
+  $('#rCount').textContent = (r.length === 1 ? '1 unidad' : `${r.length} unidades`) + (disp ? (r.length === 1 ? ' disponible' : ' disponibles') : '');
   $('#results').innerHTML = r.length ? r.map(u => `<button data-uf="${esc(u.uf)}"><i class="dot" style="--c:${ST[u.estado].c}"></i><span><b>UF ${esc(u.uf)}</b> · ${esc(floorOf(u.piso).nombre)}<br>${tipo(u.amb)} · ${esc(u.orient)}</span><b>${m2(u.tot)}</b></button>`).join('')
     : '<p style="padding:12px;color:var(--mute);margin:0">No hay unidades con esos filtros.</p>';
 }
