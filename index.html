@@ -1433,14 +1433,14 @@ function renderAmen(i) {
 $('#aChips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) renderAmen(+b.dataset.a); });
 
 /* Ubicación */
-function renderMap() {
+function renderMap() { // t=h: satélite con nombres de calles (t=k: satélite solo, t=m: mapa común) · z: zoom
   const q = encodeURIComponent(P.mapa || `${P.direccion}, ${P.localidad}`);
   $('#mAddr').textContent = `${P.direccion} · ${P.localidad}`;
   $('#mLink').href = `https://www.google.com/maps/search/?api=1&query=${q}`;
   const sandbox = /claude|anthropic/i.test(location.hostname) || location.protocol === 'file:';
   $('#mapWrap').innerHTML = sandbox
     ? `<div class="ph" style="border-radius:0"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.3-7-12a7 7 0 0 1 14 0c0 5.7-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg><b>El mapa de Google aparece al publicarlo en el dominio propio</b><small>${esc(P.direccion)}</small></div>`
-    : `<iframe src="https://www.google.com/maps?q=${q}&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Mapa"></iframe>`;
+    : `<iframe src="https://www.google.com/maps?q=${q}&t=h&z=18&hl=es&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Mapa"></iframe>`;
 }
 
 /* Contacto: guarda la consulta en el panel (si está conectado) y ofrece WhatsApp o mail */
