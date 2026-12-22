@@ -528,10 +528,17 @@ select option{background:#1b1915}
 #planBox .u:hover .uo,#planBox .u:focus-visible .uo{fill-opacity:.05}
 @media (max-width:389px){#searchBtn{position:fixed!important;left:166px!important;transform:none!important}}
 
-/* Buscador: botón Solo disponibles (encendido = verde) */
-#fDisp{align-self:end;height:44px;padding:0 8px;border:1px solid var(--line);border-radius:10px;font-size:14px;font-weight:500;color:var(--mute);white-space:nowrap;transition:background-color .2s,color .2s,border-color .2s,box-shadow .2s}
-#fDisp[aria-pressed=true]{background:#3f9a5a;border-color:#7fd09a;color:#fff;font-weight:600;box-shadow:0 0 18px rgba(88,196,122,.45)}
-@media (hover:hover){#fDisp[aria-pressed=false]:hover{background:var(--sand);border-color:var(--sand);color:#1b1610}#fDisp[aria-pressed=true]:hover{background:#48a865}}
+/* Buscador: Solo disponibles, interruptor estilo iPhone (encendido = verde) */
+#fDisp{align-self:end;height:44px;padding:0 9px 0 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);border-radius:10px;font-size:14px;font-weight:500;color:var(--mute);white-space:nowrap;transition:background-color .2s,color .2s,border-color .2s}
+.swt{position:relative;flex:none;width:44px;height:26px;border-radius:99px;background:rgba(255,255,255,.2);transition:background-color .25s,box-shadow .25s}
+.swt::before{content:'';position:absolute;left:2px;top:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.35);transition:transform .25s cubic-bezier(.3,.8,.4,1)}
+#fDisp[aria-pressed=true]{border-color:rgba(52,199,89,.7);color:var(--ink)}
+#fDisp[aria-pressed=true] .swt{background:#34c759;box-shadow:0 0 14px rgba(52,199,89,.5)}
+#fDisp[aria-pressed=true] .swt::before{transform:translateX(18px)}
+@media (hover:hover){#fDisp[aria-pressed=false]:hover{background:var(--sand);border-color:var(--sand);color:#1b1610}#fDisp[aria-pressed=false]:hover .swt{background:rgba(27,22,16,.4)}#fDisp[aria-pressed=true]:hover{background:rgba(52,199,89,.14)}}
+.sc{display:none}
+@media (max-width:440px){#fDisp .so{display:none}#fDisp .sc{display:inline}#fDisp{font-size:13px;padding-left:10px;gap:4px}}
+@media (max-width:345px){#fDisp{font-size:12px;padding:0 6px}.swt{transform:scale(.8);margin:0 -4px}}
 @media (max-width:600px){#search .fgrid{grid-template-columns:1fr 1fr}}
 </style>
 </head>
@@ -617,7 +624,7 @@ select option{background:#1b1915}
     <label class="f">Ambientes<select id="fTip"></select></label>
     <label class="f">Piso<select id="fPiso"></select></label>
     <label class="f">Disposición<select id="fOri"></select></label>
-    <button type="button" id="fDisp" aria-pressed="false">Solo disponibles</button>
+    <button type="button" id="fDisp" aria-label="Solo disponibles" aria-pressed="false"><span><span class="so">Solo d</span><span class="sc">D</span>isponibles</span><i class="swt"></i></button>
     <label class="f" hidden>Dormitorios<select id="fDorm"></select></label>
     <div class="f range" hidden><span id="supLbl" style="font-size:12px;color:var(--mute)"></span>
       <div class="dual"><div class="trk"></div><div class="sel" id="supSel"></div><input type="range" id="supMin" aria-label="Superficie mínima"><input type="range" id="supMax" aria-label="Superficie máxima"></div></div>
