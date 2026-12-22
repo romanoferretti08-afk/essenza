@@ -606,6 +606,9 @@ select option{background:#1b1915}
 const MARCO_TIPO = { W: 79.77, H: 44.87, view: [0, 0, 79.77, 44.87], crop: [24.0, 0.3, 31.5, 39.5], ejes: {
   x: [[0.2, 25.08], [7.44, 32.12], [11.45, 36.08], [14.01, 38.4], [15.2, 39.36], [16.49, 40.5], [22.98, 47.2], [30.25, 54.41]],
   y: [[0.22, 16.32], [1.85, 17.71], [8.97, 23.65], [14.96, 28.55], [18.08, 31.21], [27.9, 39.27]] } };
+const MARCO_AZOTEA = { ...MARCO_TIPO, ejes: {
+  x: [[0.26, 25.1], [7.3, 32.08], [13.9, 38.31], [15.19, 39.31], [16.48, 40.43], [23.08, 47.11], [30.12, 54.29]],
+  y: [[0.21, 16.38], [10.46, 24.5], [11.5, 25.93], [14.85, 28.12], [18.06, 31.26], [27.69, 38.14]] } };
 const CONFIG = {
   proyecto: {
     nombre: 'ESSENZA',
@@ -647,7 +650,7 @@ const CONFIG = {
   // view = zona visible en computadora [x, y, ancho, alto] en metros (la que cubren los renders cenitales)
   planta: { W: 67.59, H: 38.02, ox: 18.61, oy: 2.61, bw: 30.36, bh: 28.03, view: [8.8, 2.5, 49.9, 28.15] },
   pisos: [
-    { id: 'az', nombre: 'Azotea', corto: 'Azotea', planta: 'assets/img/planta-azotea-render.jpg', render: true, nota: 'Azoteas propias de las unidades del 2° piso' },
+    { id: 'az', nombre: 'Azotea', corto: 'Azotea', planta: 'assets/img/planta-azotea-render2.jpg', render: true, marco: MARCO_AZOTEA, nota: 'Azoteas propias de las unidades del 2° piso' },
     { id: '2',  nombre: 'Piso 2', corto: '2', planta: 'assets/img/planta-tipo-render2.jpg', render: true, marco: MARCO_TIPO },
     { id: '1',  nombre: 'Piso 1', corto: '1', planta: 'assets/img/planta-tipo-render2.jpg', render: true, marco: MARCO_TIPO },
     { id: 'pb', nombre: 'Planta baja', corto: 'PB', planta: 'assets/img/planta-pb-render3.jpg', render: true,
@@ -670,12 +673,12 @@ const CONFIG = {
     {"uf":"1°D","piso":"1","amb":2,"dorm":1,"banos":1,"toilette":true,"orient":"Contrafrente","cub":56.3,"semi":12.5,"desc":0,"descTipo":"","estado":"disponible","c":[18.75,5.38],"polys":[[[15.17,0.25],[15.17,8.96],[22.98,8.96],[22.98,0.25]]]},
     {"uf":"1°E","piso":"1","amb":3,"dorm":2,"banos":2,"toilette":true,"orient":"Contrafrente","cub":113.5,"semi":11.4,"desc":0,"descTipo":"","estado":"reservada","c":[26.43,10.6],"polys":[[[23.01,0.25],[23.01,9.0],[16.49,9.0],[16.49,11.86],[23.01,11.86],[23.01,14.95],[30.21,14.95],[30.21,0.25]]]},
     {"uf":"1°F","piso":"1","amb":4,"dorm":3,"banos":3,"toilette":true,"orient":"Frente","cub":145.9,"semi":23.9,"desc":0,"descTipo":"","estado":"disponible","c":[25.6,21.68],"polys":[[[30.21,14.98],[22.95,14.98],[22.95,18.1],[15.23,18.1],[15.23,27.88],[30.21,27.88]]]},
-    {"uf":"2°A","piso":"2","amb":4,"dorm":3,"banos":3,"toilette":true,"orient":"Frente","cub":153.9,"semi":23.9,"desc":170.07,"descTipo":"Azotea propia con parrilla","estado":"disponible","c":[4.73,21.68],"polys":[[[0.23,14.98],[0.23,27.88],[15.21,27.88],[15.21,18.08],[14.01,18.08],[14.01,14.98],[11.45,14.98],[11.45,18.08],[7.46,18.08],[7.46,14.98]]],"terraza":{"piso":"az","c":[5.3,22.7],"polys":[[[0.26,14.85],[7.3,14.85],[7.3,18.06],[15.19,18.06],[15.19,27.69],[0.26,27.69]]]},"galeria":["assets/img/tipoA-living.jpg","assets/img/tipoA-dormitorio.jpg","assets/img/tipoA-vestidor.jpg","assets/img/azotea2a-1.jpg","assets/img/azotea2a-2.jpg"]},
-    {"uf":"2°B","piso":"2","amb":3,"dorm":2,"banos":2,"toilette":true,"orient":"Contrafrente","cub":121.5,"semi":11.4,"desc":114.58,"descTipo":"Azotea propia con parrilla","estado":"reservada","c":[3.93,10.58],"polys":[[[0.23,0.25],[0.23,14.95],[7.43,14.95],[7.43,11.88],[11.45,11.88],[11.45,14.95],[14.02,14.95],[14.02,8.99],[7.43,8.99],[7.43,0.25]]],"terraza":{"piso":"az","c":[3.83,11.2],"polys":[[[0.26,0.21],[7.3,0.21],[7.3,14.85],[0.26,14.85]]]}},
-    {"uf":"2°C","piso":"2","amb":2,"dorm":1,"banos":1,"toilette":true,"orient":"Contrafrente","cub":56.1,"semi":12.5,"desc":79.77,"descTipo":"Azotea propia con parrilla","estado":"disponible","c":[11.2,5.38],"polys":[[[7.4,0.25],[7.4,8.96],[15.21,8.96],[15.21,0.25]]],"terraza":{"piso":"az","c":[11.25,4.13],"polys":[[[7.3,0.21],[15.19,0.21],[15.19,10.46],[7.3,10.46]]]}},
-    {"uf":"2°D","piso":"2","amb":2,"dorm":1,"banos":1,"toilette":true,"orient":"Contrafrente","cub":56.3,"semi":12.5,"desc":79.77,"descTipo":"Azotea propia con parrilla","estado":"vendida","c":[18.75,5.38],"polys":[[[15.17,0.25],[15.17,8.96],[22.98,8.96],[22.98,0.25]]],"terraza":{"piso":"az","c":[19.08,4.13],"polys":[[[23.08,10.46],[15.19,10.46],[15.19,0.21],[23.08,0.21]]]}},
-    {"uf":"2°E","piso":"2","amb":3,"dorm":2,"banos":2,"toilette":true,"orient":"Contrafrente","cub":113.5,"semi":11.4,"desc":114.58,"descTipo":"Azotea propia con parrilla","estado":"disponible","c":[26.43,10.6],"polys":[[[23.01,0.25],[23.01,9.0],[16.49,9.0],[16.49,11.86],[23.01,11.86],[23.01,14.95],[30.21,14.95],[30.21,0.25]]],"terraza":{"piso":"az","c":[26.5,11.25],"polys":[[[30.12,14.85],[23.08,14.85],[23.08,0.21],[30.12,0.21]]]}},
-    {"uf":"2°F","piso":"2","amb":4,"dorm":3,"banos":3,"toilette":true,"orient":"Frente","cub":145.9,"semi":23.9,"desc":170.07,"descTipo":"Azotea propia con parrilla","estado":"vendida","c":[25.6,21.68],"polys":[[[30.21,14.98],[22.95,14.98],[22.95,18.1],[15.23,18.1],[15.23,27.88],[30.21,27.88]]],"terraza":{"piso":"az","c":[25.03,22.7],"polys":[[[30.12,27.69],[15.19,27.69],[15.19,18.06],[23.08,18.06],[23.08,14.85],[30.12,14.85]]]}}
+    {"uf":"2°A","piso":"2","amb":4,"dorm":3,"banos":3,"toilette":true,"orient":"Frente","cub":153.9,"semi":23.9,"desc":170.07,"descTipo":"Azotea propia con parrilla","estado":"disponible","c":[4.73,21.68],"polys":[[[0.23,14.98],[0.23,27.88],[15.21,27.88],[15.21,18.08],[14.01,18.08],[14.01,14.98],[11.45,14.98],[11.45,18.08],[7.46,18.08],[7.46,14.98]]],"terraza":{"piso":"az","c":[4.6,21.8],"polys":[[[0.26,14.85],[7.3,14.85],[7.3,18.06],[15.19,18.06],[15.19,27.69],[0.26,27.69]]]},"galeria":["assets/img/tipoA-living.jpg","assets/img/tipoA-dormitorio.jpg","assets/img/tipoA-vestidor.jpg","assets/img/azotea2a-1.jpg","assets/img/azotea2a-2.jpg"]},
+    {"uf":"2°B","piso":"2","amb":3,"dorm":2,"banos":2,"toilette":true,"orient":"Contrafrente","cub":121.5,"semi":11.4,"desc":114.58,"descTipo":"Azotea propia con parrilla","estado":"reservada","c":[3.93,10.58],"polys":[[[0.23,0.25],[0.23,14.95],[7.43,14.95],[7.43,11.88],[11.45,11.88],[11.45,14.95],[14.02,14.95],[14.02,8.99],[7.43,8.99],[7.43,0.25]]],"terraza":{"piso":"az","c":[4.9,9.3],"polys":[[[0.26,0.21],[7.3,0.21],[7.3,10.46],[13.9,10.46],[13.9,11.5],[7.3,11.5],[7.3,14.85],[0.26,14.85]]]}},
+    {"uf":"2°C","piso":"2","amb":2,"dorm":1,"banos":1,"toilette":true,"orient":"Contrafrente","cub":56.1,"semi":12.5,"desc":79.77,"descTipo":"Azotea propia con parrilla","estado":"disponible","c":[11.2,5.38],"polys":[[[7.4,0.25],[7.4,8.96],[15.21,8.96],[15.21,0.25]]],"terraza":{"piso":"az","c":[13,8.0],"polys":[[[7.3,0.21],[15.19,0.21],[15.19,10.46],[7.3,10.46]]]}},
+    {"uf":"2°D","piso":"2","amb":2,"dorm":1,"banos":1,"toilette":true,"orient":"Contrafrente","cub":56.3,"semi":12.5,"desc":79.77,"descTipo":"Azotea propia con parrilla","estado":"vendida","c":[18.75,5.38],"polys":[[[15.17,0.25],[15.17,8.96],[22.98,8.96],[22.98,0.25]]],"terraza":{"piso":"az","c":[17.4,8.0],"polys":[[[23.08,10.46],[15.19,10.46],[15.19,0.21],[23.08,0.21]]]}},
+    {"uf":"2°E","piso":"2","amb":3,"dorm":2,"banos":2,"toilette":true,"orient":"Contrafrente","cub":113.5,"semi":11.4,"desc":114.58,"descTipo":"Azotea propia con parrilla","estado":"disponible","c":[26.43,10.6],"polys":[[[23.01,0.25],[23.01,9.0],[16.49,9.0],[16.49,11.86],[23.01,11.86],[23.01,14.95],[30.21,14.95],[30.21,0.25]]],"terraza":{"piso":"az","c":[25.5,9.3],"polys":[[[30.12,0.21],[23.08,0.21],[23.08,10.46],[16.48,10.46],[16.48,11.5],[23.08,11.5],[23.08,14.85],[30.12,14.85]]]}},
+    {"uf":"2°F","piso":"2","amb":4,"dorm":3,"banos":3,"toilette":true,"orient":"Frente","cub":145.9,"semi":23.9,"desc":170.07,"descTipo":"Azotea propia con parrilla","estado":"vendida","c":[25.6,21.68],"polys":[[[30.21,14.98],[22.95,14.98],[22.95,18.1],[15.23,18.1],[15.23,27.88],[30.21,27.88]]],"terraza":{"piso":"az","c":[25.8,21.8],"polys":[[[30.12,27.69],[15.19,27.69],[15.19,18.06],[23.08,18.06],[23.08,14.85],[30.12,14.85]]]}}
   ],
   // Por unidad podés sumar: galeria:['assets/img/1a-living.jpg',...], plano3d:'...', plano2d:'...'
   // Calles de la vista aérea (coordenadas sobre mapa-ubicacion.jpg, 2560 × 1429).
@@ -1060,7 +1063,7 @@ function planSVG(fid, o = {}) {
   for (const it of onFloor(fid)) {
     const u = it.u, st = ST[u.estado], [cx, cy] = T(it.c);
     const cls = o.hi ? (o.hi === u.uf ? 'hi' : 'dim') : '';
-    const lbl = it.terr ? 'Azotea ' + u.uf : u.uf;
+    const lbl = u.uf;
     out += `<g class="u ${cls}" data-uf="${esc(u.uf)}" style="--c:${st.c}" tabindex="${o.mini ? -1 : 0}" role="button" aria-label="Unidad ${esc(u.uf)}, ${st.t}">
       ${it.polys.map(pl => `<polygon class="uo" points="${pts(pl)}"/>`).join('')}
       <circle cx="${cx}" cy="${cy - 9 * k}" r="${(o.mini ? 5 : 8) * k}" fill="${st.c}" stroke="#16140f" stroke-width="${2 * k}"/>
