@@ -439,6 +439,15 @@ select option{background:#1b1915}
  .vlabel .muted{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* Hover: todos los botones se rellenan en arena (solo con mouse, no en pantallas táctiles) */
+.ib,.unav,.arrow,.btn,#searchBtn,#floors button,.tabs button,#drawer nav button,#results button,.ocs button{transition:background-color .2s,color .2s,border-color .2s,opacity .2s,transform .2s}
+@media (hover:hover){
+ .ib:hover:not(:disabled),.unav:hover,.arrow:hover,.btn-ghost:hover,#searchBtn:hover,#floors button:hover,.tabs button:hover,#drawer nav button:hover,#results button:hover,.ocs button:hover:not(:disabled){background:var(--sand)!important;color:#1b1610!important;border-color:var(--sand)!important}
+ #searchBtn:hover *,#results button:hover *:not(i),.ocs button:hover:not(:disabled) *,#floors button:hover *{color:#1b1610!important}
+ .btn-sand:hover{background:#ecdcc0}
+ #gThumbs button:hover,.gthumbs button:hover,.thumbs button:hover{border-color:var(--sand)}
+}
 </style>
 </head>
 <body>
