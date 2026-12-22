@@ -527,6 +527,13 @@ select option{background:#1b1915}
 .udim.on{opacity:.68}
 #planBox .u:hover .uo,#planBox .u:focus-visible .uo{fill-opacity:.05}
 @media (max-width:389px){#searchBtn{position:fixed!important;left:166px!important;transform:none!important}}
+
+/* Buscador: botón Solo disponibles */
+#fDisp{align-self:end;height:44px;padding:0 12px;display:flex;align-items:center;justify-content:center;gap:4px;border:1px solid var(--line);border-radius:10px;font-size:14px;font-weight:500;color:var(--ink);white-space:nowrap;transition:background-color .2s,color .2s,border-color .2s}
+#fDisp[aria-pressed=true]{background:var(--sand);border-color:var(--sand);color:#1b1610}
+#fDisp[aria-pressed=true] .dot{background:#2f7a45}
+@media (hover:hover){#fDisp:hover{background:var(--sand);border-color:var(--sand);color:#1b1610}#fDisp:hover .dot{background:#2f7a45}}
+@media (max-width:600px){#search .fgrid{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -609,12 +616,12 @@ select option{background:#1b1915}
 <div id="search" class="panel" role="dialog" aria-label="Buscar unidades">
   <div class="fgrid">
     <label class="f">Ambientes<select id="fTip"></select></label>
-    <label class="f" hidden>Orientación<select id="fOri"></select></label>
     <label class="f">Piso<select id="fPiso"></select></label>
+    <label class="f">Disposición<select id="fOri"></select></label>
+    <button type="button" id="fDisp" aria-pressed="false"><i class="dot" style="--c:var(--ok)"></i>Solo disponibles</button>
     <label class="f" hidden>Dormitorios<select id="fDorm"></select></label>
     <div class="f range" hidden><span id="supLbl" style="font-size:12px;color:var(--mute)"></span>
       <div class="dual"><div class="trk"></div><div class="sel" id="supSel"></div><input type="range" id="supMin" aria-label="Superficie mínima"><input type="range" id="supMax" aria-label="Superficie máxima"></div></div>
-    <label class="sw" hidden><input type="checkbox" id="fDisp">Solo unidades disponibles</label>
   </div>
   <div class="count" id="rCount"></div>
   <div id="results"></div>
@@ -1569,7 +1576,7 @@ $('#cform').addEventListener('submit', async e => {
 const sups = U.map(u => u.tot), sMin = Math.floor(Math.min(...sups)), sMax = Math.ceil(Math.max(...sups));
 const opts = (el, first, vals) => { el.innerHTML = `<option value="">${first}</option>` + vals.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join(''); };
 opts($('#fTip'), 'Todos', [...new Set(U.map(u => u.amb))].sort().map(n => [n, tipo(n)]));
-opts($('#fOri'), 'Todas', [...new Set(U.map(u => u.orient))].map(o => [o, o]));
+opts($('#fOri'), 'Todas', [...new Set(U.map(u => u.orient))].sort((a, b) => b.localeCompare(a)).map(o => [o, o]));
 opts($('#fPiso'), 'Todos', CONFIG.pisos.filter(f => U.some(u => u.piso === f.id)).map(f => [f.id, f.nombre]));
 opts($('#fDorm'), 'Todos', [...new Set(U.map(u => u.dorm))].sort().map(n => [n, n === 0 ? 'Sin dormitorio' : n]));
 for (const r of [$('#supMin'), $('#supMax')]) { r.min = sMin; r.max = sMax; r.step = 1; }
@@ -1580,12 +1587,13 @@ function filter() {
   $('#supLbl').textContent = `Superficie: ${a} – ${b} m²`;
   const span = Math.max(1, sMax - sMin);
   $('#supSel').style.left = ((a - sMin) / span * 100) + '%'; $('#supSel').style.right = (100 - (b - sMin) / span * 100) + '%';
-  const tp = $('#fTip').value, or = $('#fOri').value, pi = $('#fPiso').value, dr = $('#fDorm').value, disp = $('#fDisp').checked;
+  const tp = $('#fTip').value, or = $('#fOri').value, pi = $('#fPiso').value, dr = $('#fDorm').value, disp = $('#fDisp').getAttribute('aria-pressed') === 'true';
   const r = U.filter(u => (!tp || u.amb == tp) && (!or || u.orient === or) && (!pi || u.piso === pi) && (dr === '' || u.dorm == dr) && u.tot >= a && u.tot <= b && (!disp || u.estado === 'disponible'));
   $('#rCount').textContent = r.length === 1 ? '1 unidad' : `${r.length} unidades`;
   $('#results').innerHTML = r.length ? r.map(u => `<button data-uf="${esc(u.uf)}"><i class="dot" style="--c:${ST[u.estado].c}"></i><span><b>UF ${esc(u.uf)}</b> · ${esc(floorOf(u.piso).nombre)}<br>${tipo(u.amb)} · ${esc(u.orient)}</span><b>${m2(u.tot)}</b></button>`).join('')
     : '<p style="padding:12px;color:var(--mute);margin:0">No hay unidades con esos filtros.</p>';
 }
+$('#fDisp').onclick = e => { const b = e.currentTarget; b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); filter(); };
 $$('#search select, #search input').forEach(el => el.addEventListener('input', filter));
 $('#results').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { closeSearch(); openUnit(b.dataset.uf); } });
 function closeSearch() { $('#search').classList.remove('on'); $('#searchBtn').setAttribute('aria-expanded', 'false'); }
