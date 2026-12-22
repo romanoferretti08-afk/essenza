@@ -348,7 +348,8 @@ select option{background:#1b1915}
 .ocs button{padding:11px 4px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink);text-align:center;transition:background .25s,border-color .25s,color .25s}
 .ocs button b{display:block;font-size:15px;font-weight:600}
 .ocs button small{display:block;margin-top:3px;font-size:10.5px;color:var(--mute);transition:color .25s}
-.ocs button:hover{background:rgba(255,255,255,.08)}
+.ocs button:hover:not(:disabled):not(.on){background:rgba(255,255,255,.08)}
+.ocs button:disabled{opacity:.45;cursor:not-allowed}
 .ocs button.pub{border-color:rgba(216,195,160,.5)}
 .ocs button.pub small{color:var(--sand)}
 .ocs button.on{background:var(--sand);border-color:var(--sand);color:#1b1610}
@@ -611,7 +612,7 @@ select option{background:#1b1915}
     <h2>Avance de obra</h2>
     <p class="olead">Seguí cómo va tu casa en altura. Cada 10% de avance publicamos una actualización con fotos, video y un resumen de lo realizado.</p>
     <div class="onow"><span class="n"><span id="oPc"></span><i>%</i></span><div><span class="l">de avance de obra</span><span class="obad" id="oEj">Datos de ejemplo</span></div></div>
-    <div class="otr" id="oTr" tabindex="0" role="slider" aria-label="Avance de la obra" aria-valuemin="0" aria-valuemax="100"></div>
+    <div class="otr" id="oTr" tabindex="0" role="slider" aria-label="Avance de la obra" aria-valuemin="0"></div>
     <div class="oends"><span>0% · Inicio</span><span>100% · Entrega</span></div>
     <h3>Las 10 etapas</h3>
     <div class="ocs" id="oCs"></div>
@@ -769,7 +770,7 @@ const CONFIG = {
   videos: [
     { titulo: 'Intro · ESSENZA', src: 'assets/video/intro.mp4', poster: 'assets/img/intro-poster.jpg' }
   ],
-  // Avance de obra. actual: último porcentaje publicado. ejemplo: true muestra el cartel "Datos de ejemplo".
+  // Avance de obra. actual: último porcentaje publicado (el slider llega hasta ahí; las etapas siguientes quedan bloqueadas). ejemplo: true muestra el cartel "Datos de ejemplo".
   // En cada etapa se puede sumar: fecha: 'Marzo 2027', video: 'assets/video/avance-30.mp4', fotos: ['assets/img/obra/foto1.jpg', '...']
   obra: { actual: 30, ejemplo: true, etapas: [
     { pct: 0, titulo: 'Inicio', texto: 'El punto de partida: el terreno y el proyecto listo para empezar.', img: 'assets/img/obra/obra-0.jpg' },
@@ -1283,15 +1284,16 @@ function oTick() { // el control se desliza suave hacia el destino
   const d = oGo - oPos; oPos = Math.abs(d) < .05 ? oGo : oPos + d * (oDrag ? .38 : .13); oDraw();
   oRaf = oPos === oGo ? 0 : requestAnimationFrame(oTick);
 }
-function oTo(p) { oGo = Math.max(0, Math.min(100, p)); if (matchMedia('(prefers-reduced-motion: reduce)').matches) { oPos = oGo; return oDraw(); } if (!oRaf) oRaf = requestAnimationFrame(oTick); }
+function oTo(p) { oGo = Math.max(0, Math.min(OB.actual, p)); /* no pasa del avance actual */ if (matchMedia('(prefers-reduced-motion: reduce)').matches) { oPos = oGo; return oDraw(); } if (!oRaf) oRaf = requestAnimationFrame(oTick); }
 function setObra(i) { oTo(OB.etapas[Math.max(0, Math.min(ON - 1, i))].pct); }
 function renderAvances() {
   if (!$('#oCs').children.length) {
     $('#oPc').textContent = OB.actual; $('#oEj').hidden = !OB.ejemplo;
     $('#oTr').innerHTML = '<div class="ofill"></div>' + OB.etapas.map(e => `<i class="odot" style="left:${e.pct}%"></i>`).join('') + '<div class="oth"><span></span></div>';
+    $('#oTr').setAttribute('aria-valuemax', OB.actual);
     $('#oIm').innerHTML = OB.etapas.map(e => `<img src="${esc(e.img)}" alt="${esc(e.titulo)}">`).join('');
     $$('#oIm img').forEach(m => m.decode && m.decode().catch(() => {}));
-    $('#oCs').innerHTML = OB.etapas.map((e, i) => !e.pct ? '' : `<button data-i="${i}" class="${oPub(e) ? 'pub' : ''}"><b>${e.pct}%</b><small>${oPub(e) ? 'Publicado' : 'Próximamente'}</small></button>`).join('');
+    $('#oCs').innerHTML = OB.etapas.map((e, i) => !e.pct ? '' : `<button data-i="${i}" ${oPub(e) ? 'class="pub"' : 'disabled'}><b>${e.pct}%</b><small>${oPub(e) ? 'Publicado' : 'Próximamente'}</small></button>`).join('');
   }
   requestAnimationFrame(() => { $('.owrap').scrollTop = 0; cancelAnimationFrame(oRaf); oRaf = 0; oI = -1; oPos = oGo = 0; oDraw(); oTo(OB.actual); });
 }
