@@ -540,6 +540,11 @@ select option{background:#1b1915}
 @media (max-width:440px){#fDisp .so{display:none}#fDisp .sc{display:inline}#fDisp{font-size:13px;padding-left:10px;gap:4px}}
 @media (max-width:345px){#fDisp{font-size:12px;padding:0 6px}.swt{transform:scale(.8);margin:0 -4px}}
 @media (max-width:600px){#search .fgrid{grid-template-columns:1fr 1fr}}
+
+/* Listas desplegables: flecha propia, fina y separada del borde */
+.f select{appearance:none;-webkit-appearance:none;padding-left:14px;padding-right:40px;text-overflow:ellipsis;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d8c3a0' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:16px 16px;transition:border-color .2s}
+.f select:hover,.f select:focus-visible{border-color:var(--sand)}
+@media (max-width:420px){#search .f select{padding-left:11px;padding-right:28px;background-position:right 10px center;background-size:14px 14px}}
 </style>
 </head>
 <body>
