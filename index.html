@@ -314,6 +314,7 @@ select option{background:#1b1915}
 #bDown svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
 #bThumbs button{width:110px!important;aspect-ratio:842/596}
 @media (max-width:820px){#broch{padding:8px}#broch .gbox{width:calc(100vw - 16px)}#broch .bact{top:8px;right:8px}#broch .bbar{flex-direction:column;max-width:calc(100vw - 16px);width:100%}#broch .bbar .gthumbs{max-width:100%}#bThumbs button{width:80px!important}}
+.vempty{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font:300 clamp(20px,2.4vw,28px) Jost,sans-serif;letter-spacing:.04em}
 #vStage video{width:100%;height:100%;object-fit:cover;background:#000;display:block}
 #vids .gtit{pointer-events:none}
 .gthumbs button{width:150px!important;position:relative}
@@ -703,7 +704,7 @@ const CONFIG = {
   },
   portada: 'assets/video/portada-loop.mp4',     // video en loop de la pantalla de inicio (o una imagen)
   portadaPoster: 'assets/img/portada-poster.jpg', // imagen que se ve mientras carga el video
-  intro: { video: 'assets/video/intro-corta.mp4', velocidad: 1 },   // versión de 5 s; la completa (15 s) está en Videos
+  intro: { video: 'assets/video/intro-corta.mp4', velocidad: 1 },   // versión de 5 s
   // Vistas del edificio. w y h = tamaño del render en píxeles.
   // zonas: polígono de cada piso sobre ESE render, en píxeles [[x,y],...].
   // transicion: video que lleva de esta vista a la siguiente (opcional).
@@ -772,9 +773,8 @@ const CONFIG = {
     { n: 20, nombre: '', linea: [2537, 140, 2537, 870], t: 0.5 }
   ],
   // Videos del menú: titulo, src (mp4) y poster (imagen mientras carga)
-  videos: [
-    { titulo: 'Intro · ESSENZA', src: 'assets/video/intro.mp4', poster: 'assets/img/intro-poster.jpg' }
-  ],
+  // ej: { titulo: 'Recorrido', src: 'assets/video/recorrido.mp4', poster: 'assets/img/recorrido.jpg' }
+  videos: [],
   // Avance de obra. actual: último porcentaje publicado (el slider llega hasta ahí; las etapas siguientes quedan bloqueadas). ejemplo: true muestra el cartel "Datos de ejemplo".
   // En cada etapa se puede sumar: fecha: 'Marzo 2027', video: 'assets/video/avance-30.mp4', fotos: ['assets/img/obra/foto1.jpg', '...']
   obra: { actual: 30, ejemplo: true, etapas: [
@@ -1256,7 +1256,8 @@ document.addEventListener('keydown', e => {
   }
 });
 function renderVids(i = 0) {
-  const V = CONFIG.videos, v = V[i]; if (!v) return;
+  const V = CONFIG.videos, v = V[i];
+  if (!v) { $('#vTitle').textContent = 'Videos'; $('#vThumbs').hidden = true; $('#vStage').innerHTML = '<div class="vempty">Próximamente</div>'; return; }
   $('#vStage').innerHTML = `<video src="${esc(v.src)}" poster="${esc(v.poster || '')}" controls playsinline autoplay></video>`;
   $('#vTitle').textContent = v.titulo;
   $('#vThumbs').hidden = V.length < 2;
