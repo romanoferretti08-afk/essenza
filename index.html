@@ -520,6 +520,11 @@ select option{background:#1b1915}
 #vids .gtit{top:18px;left:18px}#vids .gx{top:18px;right:18px}
 #vStage video{object-fit:contain;background:none}
 #vids #vThumbs:not([hidden]){position:absolute;left:50%;bottom:84px;transform:translateX(-50%);z-index:3}
+
+/* Planta: sombra alrededor de la unidad elegida */
+.udim{fill:#0b0a08;fill-rule:evenodd;opacity:0;pointer-events:none;transition:opacity .25s}
+.udim.on{opacity:.68}
+#planBox .u:hover .uo,#planBox .u:focus-visible .uo{fill-opacity:.05}
 </style>
 </head>
 <body>
@@ -1224,6 +1229,8 @@ function planSVG(fid, o = {}) {
       <circle class="sr" r="17"/><circle class="sb" r="17"/>
       <g transform="translate(-12 -12)"><path class="si" d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle class="si" cx="12" cy="12" r="3"/></g></g>`;
   });
+  // sombra que cubre todo menos la unidad elegida (una por unidad)
+  if (!o.mini) for (const it of onFloor(fid)) out += `<path class="udim" data-uf="${esc(it.u.uf)}" d="M-300 -300H600V600H-300Z${it.polys.map(pl => 'M' + pl.map(q => T(q).join(' ')).join('L') + 'Z').join('')}"/>`;
   out += '</g>';
   if (!o.mini && !f.render && o.crop) {
     const sy = o.crop ? PL.oy + PL.bh + 1.6 : PL.view[1] + PL.view[3] - 0.8;
@@ -1302,7 +1309,12 @@ planBox.addEventListener('pointermove', e => {
   const u = U.find(x => x.uf === g.dataset.uf), st = ST[u.estado];
   showTip(e, `<b>Unidad ${esc(u.uf)}</b><span class="dot" style="--c:${st.c}"></span>${st.t}<br>${tipo(u.amb)} · ${m2(u.tot)}`);
 });
-planBox.addEventListener('pointerleave', () => { hideTip(); hideSpot(); });
+planBox.addEventListener('pointerleave', () => { hideTip(); hideSpot(); dimU(); });
+// Al elegir una unidad se oscurece todo lo que la rodea
+function dimU(g) { const uf = g ? g.dataset.uf : ''; $$('#planBox .udim').forEach(x => x.classList.toggle('on', x.dataset.uf === uf)); }
+planBox.addEventListener('pointerover', e => dimU(e.target.closest('.u')));
+planBox.addEventListener('focusin', e => { const g = e.target.closest('.u'); if (g && g.matches(':focus-visible')) dimU(g); });
+planBox.addEventListener('focusout', () => dimU());
 planBox.addEventListener('focusin', e => { const sp = e.target.closest('.spot'); if (sp) showSpot(sp); });
 planBox.addEventListener('focusout', hideSpot);
 planBox.addEventListener('click', e => { const sp = e.target.closest('.spot'); if (sp) return openSpot(sp); const g = e.target.closest('.u'); if (g) { hideTip(); openUnit(g.dataset.uf, piso === 'az'); } });
