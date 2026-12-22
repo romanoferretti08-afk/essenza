@@ -318,19 +318,19 @@ select option{background:#1b1915}
 #vids .gtit{pointer-events:none}
 .gthumbs button{width:150px!important;position:relative}
 .gthumbs button span{position:absolute;left:0;right:0;bottom:0;padding:14px 6px 4px;font-size:11px;text-align:left;background:linear-gradient(transparent,rgba(0,0,0,.75));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#avances{padding:0}
-.owrap{position:absolute;inset:0;overflow-y:auto;background:radial-gradient(120% 70% at 80% 0,#2a251d 0,var(--bg) 62%);color:var(--ink)}
-.oin{max-width:1120px;margin:0 auto;padding:40px 32px 48px}
-.owrap .ib{position:fixed;top:18px;right:22px;z-index:3;background:rgba(28,26,22,.9);border:1px solid var(--line);border-radius:12px}
+.owrap{position:relative;width:min(1040px,100%);max-height:100%;display:flex;overflow:hidden;border:1px solid var(--line);border-radius:var(--r);background:radial-gradient(120% 70% at 80% 0,#2a251d 0,var(--bg) 62%);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.oin{flex:1;min-width:0;overflow-y:auto;padding:26px 30px 28px;scrollbar-width:thin;scrollbar-color:rgba(216,195,160,.3) transparent}
+.ohd{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;padding-right:58px}
+.owrap .ib{position:absolute;top:16px;right:16px;z-index:3;background:rgba(28,26,22,.9);border:1px solid var(--line);border-radius:12px}
 .oey{margin:0 0 8px;font-size:12px;font-weight:500;letter-spacing:.2em;color:var(--sand);text-transform:uppercase}
-.oin h2{margin:0;font:300 clamp(32px,4.4vw,46px)/1.1 Jost,sans-serif}
-.olead{margin:12px 0 0;max-width:54ch;font-size:15px;line-height:1.6;color:var(--mute)}
-.onow{display:flex;align-items:flex-end;gap:16px;margin:30px 0 52px}
-.onow .n{font:300 clamp(64px,8vw,88px)/.84 Jost,sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.oin h2{margin:0;font:300 clamp(28px,3.4vw,38px)/1.1 Jost,sans-serif}
+.olead{margin:8px 0 0;max-width:54ch;font-size:14px;line-height:1.55;color:var(--mute)}
+.onow{display:flex;align-items:flex-end;gap:14px;flex:none}
+.onow .n{font:300 clamp(56px,6vw,72px)/.84 Jost,sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .onow .n i{font-style:normal;font-size:.46em;color:var(--sand);margin-left:.06em}
 .onow span.l{display:block;font-size:13px;font-weight:500;letter-spacing:.12em;text-transform:uppercase}
 .obad{display:inline-block;margin-top:7px;padding:4px 10px;border-radius:999px;border:1px solid rgba(216,195,160,.45);color:var(--sand);font-size:11.5px}
-.otr{position:relative;height:6px;margin:0 13px;border-radius:9px;background:rgba(255,255,255,.15);cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.otr{position:relative;height:6px;margin:56px 13px 0;border-radius:9px;background:rgba(255,255,255,.15);cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .otr.drag{cursor:grabbing}
 .otr::after{content:'';position:absolute;inset:-22px -13px}
 .ofill{position:absolute;inset:0;border-radius:9px;background:linear-gradient(90deg,#a88c61,var(--sand));transform-origin:0 50%;will-change:transform}
@@ -342,10 +342,10 @@ select option{background:#1b1915}
 .otr:focus-visible{outline:none}
 .otr:focus-visible .oth::before{box-shadow:0 0 0 4px rgba(216,195,160,.4)}
 .oth span{position:absolute;bottom:23px;left:0;transform:translateX(-50%);padding:4px 10px;border-radius:8px;background:var(--sand);color:#1b1610;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
-.oends{display:flex;justify-content:space-between;margin:20px 0 0;font-size:12px;color:var(--mute)}
-.oin h3{margin:28px 0 14px;font:500 16px Inter,sans-serif}
+.oends{display:flex;justify-content:space-between;margin:18px 0 0;font-size:12px;color:var(--mute)}
+.oin h3{margin:18px 0 10px;font:500 14px Inter,sans-serif}
 .ocs{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px}
-.ocs button{padding:11px 4px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink);text-align:center;transition:background .25s,border-color .25s,color .25s}
+.ocs button{padding:8px 2px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink);text-align:center;transition:background .25s,border-color .25s,color .25s}
 .ocs button b{display:block;font-size:15px;font-weight:600}
 .ocs button small{display:block;margin-top:3px;font-size:10.5px;color:var(--mute);transition:color .25s}
 .ocs button:hover:not(:disabled):not(.on){background:rgba(255,255,255,.08)}
@@ -355,20 +355,22 @@ select option{background:#1b1915}
 .ocs button.on{background:var(--sand);border-color:var(--sand);color:#1b1610}
 .ocs button.on small{color:#4b3d28}
 .ocs button:focus-visible{outline:2px solid var(--sand);outline-offset:3px}
-.ocard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:32px;margin-top:28px;padding:28px;border:1px solid var(--line);border-radius:var(--r);background:rgba(18,17,14,.55)}
-.ocard .pc{font:300 52px/1 Jost,sans-serif;color:var(--sand);font-variant-numeric:tabular-nums}
-.ocard h4{margin:14px 0 0;font:400 25px/1.25 Jost,sans-serif;text-wrap:balance}
-.ocard .st{margin:12px 0;font-size:12px;font-weight:500;letter-spacing:.1em;color:var(--mute);text-transform:uppercase}
-.ocard p{margin:0;font-size:15px;line-height:1.65;color:#d9d1c4}
-.omed{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.om0{grid-column:1/-1;position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:10px;background:#0c0b09}
+.ocard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,2.75fr);grid-template-rows:1fr auto;gap:10px;margin-top:14px;padding:16px;border:1px solid var(--line);border-radius:var(--r);background:rgba(18,17,14,.55)}
+.ocard>div:first-child{grid-column:1/3;padding:4px 14px 0 4px}
+.ocard .pc{font:300 40px/1 Jost,sans-serif;color:var(--sand);font-variant-numeric:tabular-nums}
+.ocard h4{margin:10px 0 0;font:400 21px/1.25 Jost,sans-serif;text-wrap:balance}
+.ocard .st{margin:8px 0;font-size:12px;font-weight:500;letter-spacing:.1em;color:var(--mute);text-transform:uppercase}
+.ocard p{margin:0;font-size:14px;line-height:1.55;color:#d9d1c4}
+.omed{display:contents}
+.of{grid-row:2}
+.om0{grid-column:3;grid-row:1/3;position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:10px;background:#0c0b09}
 .om0 img,.om0 video,.of img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .om0 img{opacity:0;transition:opacity .45s ease;will-change:opacity}
 .om0 img.on{opacity:1}
 .om0 span{position:absolute;left:12px;bottom:12px;padding:5px 11px;border-radius:999px;background:rgba(18,17,14,.72);color:var(--ink);font-size:11.5px}
-.of{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:10px;border:1px dashed var(--line);display:grid;place-content:center;justify-items:center;gap:8px;font-size:12px;color:var(--mute)}
-.of svg{width:28px;height:28px;fill:none;stroke:var(--sand);stroke-width:1.3;stroke-linejoin:round}
-@media (max-width:820px){.oin{padding:26px 18px 32px}.owrap .ib{top:12px;right:12px}.ocs{display:flex;overflow-x:auto;margin:0 -18px;padding:5px 18px 8px;scrollbar-width:none}.ocs::-webkit-scrollbar{display:none}.ocs button{flex:none;width:92px}.ocard{grid-template-columns:1fr;gap:20px;padding:16px}.omed{order:-1}.oin h2{padding-right:48px}}
+.of{position:relative;aspect-ratio:4/3;overflow:hidden;border-radius:10px;border:1px dashed var(--line);display:grid;place-content:center;justify-items:center;gap:6px;font-size:11.5px;color:var(--mute)}
+.of svg{width:24px;height:24px;fill:none;stroke:var(--sand);stroke-width:1.3;stroke-linejoin:round}
+@media (max-width:820px){#avances{padding:14px}.oin{padding:20px 16px}.owrap .ib{top:10px;right:10px}.ohd{flex-direction:column;align-items:flex-start;gap:18px;padding-right:0}.oin h2{padding-right:48px}.ocs{display:flex;overflow-x:auto;margin:0 -16px;padding:4px 16px 6px;scrollbar-width:none}.ocs::-webkit-scrollbar{display:none}.ocs button{flex:none;width:88px}.ocard{grid-template-columns:1fr 1fr;grid-template-rows:none;padding:12px}.om0{grid-column:1/3;grid-row:1}.of{aspect-ratio:16/9}.ocard>div:first-child{grid-row:3;padding:8px 4px 4px}}
 @media (prefers-reduced-motion:reduce){.om0 img{transition:none}}
 @media (max-width:820px){#vids{padding:8px}#vids .gbox{width:calc(100vw - 16px)}.gthumbs{max-width:calc(100vw - 16px)}.av{grid-template-columns:1fr}}
 @media (max-width:820px){#gal{padding:8px}#gal .gbox{width:calc(100vw - 16px)}#gThumbs{max-width:calc(100vw - 16px)}#gThumbs button{width:72px}#gal .gtit{font-size:14px;padding:6px 12px;top:10px;left:10px}#gal .gx{top:10px;right:10px;width:40px;height:40px}}
@@ -608,10 +610,13 @@ select option{background:#1b1915}
 <div class="ov" id="avances" role="dialog" aria-modal="true" aria-label="Avance de obra"><div class="owrap">
   <button class="ib" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div class="oin">
+    <div class="ohd"><div>
     <p class="oey">ESSENZA · Castelar Norte</p>
     <h2>Avance de obra</h2>
     <p class="olead">Seguí cómo va tu casa en altura. Cada 10% de avance publicamos una actualización con fotos, video y un resumen de lo realizado.</p>
+    </div>
     <div class="onow"><span class="n"><span id="oPc"></span><i>%</i></span><div><span class="l">de avance de obra</span><span class="obad" id="oEj">Datos de ejemplo</span></div></div>
+    </div>
     <div class="otr" id="oTr" tabindex="0" role="slider" aria-label="Avance de la obra" aria-valuemin="0"></div>
     <div class="oends"><span>0% · Inicio</span><span>100% · Entrega</span></div>
     <h3>Las 10 etapas</h3>
@@ -1295,7 +1300,7 @@ function renderAvances() {
     $$('#oIm img').forEach(m => m.decode && m.decode().catch(() => {}));
     $('#oCs').innerHTML = OB.etapas.map((e, i) => !e.pct ? '' : `<button data-i="${i}" ${oPub(e) ? 'class="pub"' : 'disabled'}><b>${e.pct}%</b><small>${oPub(e) ? 'Publicado' : 'Próximamente'}</small></button>`).join('');
   }
-  requestAnimationFrame(() => { $('.owrap').scrollTop = 0; cancelAnimationFrame(oRaf); oRaf = 0; oI = -1; oPos = oGo = 0; oDraw(); oTo(OB.actual); });
+  requestAnimationFrame(() => { $('.oin').scrollTop = 0; cancelAnimationFrame(oRaf); oRaf = 0; oI = -1; oPos = oGo = 0; oDraw(); oTo(OB.actual); });
 }
 $('#oCs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setObra(+b.dataset.i); });
 {
