@@ -41,6 +41,9 @@ a.btn{text-decoration:none}
 /* portada */
 #splash .fsb{position:absolute;top:18px;right:18px;z-index:3;width:46px;height:46px;border-radius:12px;background:rgba(18,16,13,.4);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.18)}
 #splash .fsb:hover{background:rgba(18,16,13,.65)}
+#splash .projb{position:absolute;top:18px;left:18px;z-index:3;height:46px;padding:0 18px 0 14px;border-radius:12px;display:inline-flex;align-items:center;gap:9px;color:var(--ink);font-size:14px;font-weight:500;background:rgba(18,16,13,.4);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.18)}
+#splash .projb:hover{background:rgba(18,16,13,.65)}
+#splash .projb svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #splash .shade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(18,17,14,.15),rgba(18,17,14,.75))}
 .seal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:22px;text-align:center}
 .seal .logo{width:min(560px,80vw);display:grid;justify-items:center;margin-bottom:22px;filter:drop-shadow(0 2px 18px rgba(0,0,0,.45))}
@@ -400,6 +403,7 @@ select option{background:#1b1915}
 <section id="splash" class="screen on">
   <div id="splashBg" class="fill"></div>
   <div class="shade"></div>
+  <button class="projb" id="projSplash"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5zM9 10h6M9 14h6M9 18h4"/></svg>Proyecto</button>
   <button class="ib fsb" id="fsSplash" aria-label="Pantalla completa" data-tip="Pantalla completa"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
   <div class="seal">
     <div class="logo" id="splashLogo"></div>
@@ -492,7 +496,6 @@ select option{background:#1b1915}
   <nav>
     <button data-go="splash"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/></svg>Inicio</button>
     <button data-go="ext"><svg viewBox="0 0 24 24"><path d="M4 21V8l8-5 8 5v13M9 21v-6h6v6"/></svg>Edificio</button>
-    <button data-open="about"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5zM9 10h6M9 14h6M9 18h4"/></svg>Proyecto</button>
     <button data-go="pisos"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></svg>Unidades</button>
     <button data-open="gal"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M21 16l-5-5-9 8"/></svg>Galería</button>
     <button data-open="vids"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>Videos</button>
@@ -1397,6 +1400,7 @@ const FS_ON = '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>', FS_OFF = '<p
 function syncFS() { const on = !!document.fullscreenElement; ['#fsBtn', '#fsSplash'].forEach(id => { const b = $(id); b.querySelector('svg').innerHTML = on ? FS_OFF : FS_ON; b.setAttribute('aria-label', on ? 'Salir de pantalla completa' : 'Pantalla completa'); b.dataset.tip = on ? 'Salir de pantalla completa' : 'Pantalla completa'; }); }
 document.addEventListener('fullscreenchange', syncFS);
 if (!document.fullscreenEnabled) $('#fsSplash').hidden = true;
+$('#projSplash').onclick = () => openSection('about');
 $('#fsSplash').onclick = () => $('#fsBtn').onclick();
 $('#fsBtn').onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => toast('Pantalla completa no disponible acá')); } catch { toast('Pantalla completa no disponible acá'); } };
 let tt; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2600); }
