@@ -355,7 +355,7 @@ select option{background:#1b1915}
  .planbox{inset:0}
  .scrim.t{height:150px}
  .scrim.b{height:170px}
- #floors{top:auto;bottom:54px;right:12px;left:12px;transform:none;width:auto;display:flex;padding:6px;overflow-x:auto}
+ #floors{top:auto;bottom:84px;right:12px;left:12px;transform:none;width:auto;display:flex;padding:6px;overflow-x:auto}
  #floors h3{display:none}
  #floors button{flex:1 0 auto;padding:0 12px}
  .legend{left:12px;right:12px;bottom:12px;font-size:12px}
@@ -602,6 +602,10 @@ select option{background:#1b1915}
    2. Escribí la ruta en el campo que corresponde (ej: img:'assets/img/vista-frente.jpg')
    Si un campo está vacío ('') se muestra un recuadro que indica qué falta.
    ===================================================================== */
+// Encuadre del render de los pisos 1 y 2 (terreno entero). ejes: [metros en el plano, metros en el render]
+const MARCO_TIPO = { W: 79.77, H: 44.87, view: [0, 0, 79.77, 44.87], crop: [24.0, 0.3, 31.5, 39.5], ejes: {
+  x: [[0.2, 25.08], [7.44, 32.12], [11.45, 36.08], [14.01, 38.4], [15.2, 39.36], [16.49, 40.5], [22.98, 47.2], [30.25, 54.41]],
+  y: [[0.22, 16.32], [1.85, 17.71], [8.97, 23.65], [14.96, 28.55], [18.08, 31.21], [27.9, 39.27]] } };
 const CONFIG = {
   proyecto: {
     nombre: 'ESSENZA',
@@ -644,8 +648,8 @@ const CONFIG = {
   planta: { W: 67.59, H: 38.02, ox: 18.61, oy: 2.61, bw: 30.36, bh: 28.03, view: [8.8, 2.5, 49.9, 28.15] },
   pisos: [
     { id: 'az', nombre: 'Azotea', corto: 'Azotea', planta: 'assets/img/planta-azotea-render.jpg', render: true, nota: 'Azoteas propias de las unidades del 2° piso' },
-    { id: '2',  nombre: 'Piso 2', corto: '2', planta: 'assets/img/planta-p1-render.jpg', render: true },
-    { id: '1',  nombre: 'Piso 1', corto: '1', planta: 'assets/img/planta-p1-render.jpg', render: true },
+    { id: '2',  nombre: 'Piso 2', corto: '2', planta: 'assets/img/planta-tipo-render2.jpg', render: true, marco: MARCO_TIPO },
+    { id: '1',  nombre: 'Piso 1', corto: '1', planta: 'assets/img/planta-tipo-render2.jpg', render: true, marco: MARCO_TIPO },
     { id: 'pb', nombre: 'Planta baja', corto: 'PB', planta: 'assets/img/planta-pb-render3.jpg', render: true,
       // Este render muestra el terreno entero con su propio encuadre (en metros). geo pasa del plano al render:
       // x = xPlano + geo[0] ; y = geo[1] + (yPlano - geo[3]) * geo[2]
@@ -1045,7 +1049,8 @@ function planVB(crop, f) {
 function planSVG(fid, o = {}) {
   const f = floorOf(fid), vb = planVB(o.crop, f), M = f.marco;
   const k = o.k || vb[2] / 800;            // metros por píxel en pantalla
-  const T = M ? ([x, y]) => [+(x + M.geo[0]).toFixed(3), +(M.geo[1] + (y - M.geo[3]) * M.geo[2]).toFixed(3)] : q => q;
+  const pw = (t, v) => { let i = 1; while (i < t.length - 1 && v > t[i][0]) i++; const [a, b] = t[i - 1], [c, d] = t[i]; return +(b + (v - a) * (d - b) / (c - a)).toFixed(3); };
+  const T = M && M.ejes ? ([x, y]) => [pw(M.ejes.x, x), pw(M.ejes.y, y)] : M ? ([x, y]) => [+(x + M.geo[0]).toFixed(3), +(M.geo[1] + (y - M.geo[3]) * M.geo[2]).toFixed(3)] : q => q;
   const W = M ? M.W : PL.W, Hh = M ? M.H : PL.H;
   const pts = a => a.map(q => T(q).join(',')).join(' ');
   let out = `<svg class="plansvg" viewBox="${vb.join(' ')}" preserveAspectRatio="xMidYMid ${o.fill ? 'slice' : 'meet'}" role="img" aria-label="Planta ${esc(f.nombre)}">
