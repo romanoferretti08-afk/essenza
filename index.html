@@ -671,7 +671,7 @@ const CONFIG = {
   // Superficies calculadas sobre la lámina de anteproyecto (cubierta con muros: exteriores enteros, divisorios a eje).
   // semi = balcón cubierto. desc = parque o azotea propia (valores de la lámina). ESTADO: a completar por ventas.
   unidades: [
-    {"uf":"PB A","piso":"pb","amb":4,"dorm":3,"banos":3,"toilette":false,"orient":"Contrafrente","cub":118.2,"semi":0,"desc":160.69,"descTipo":"Parque propio con pileta","estado":"vendida","c":[14.59,5.45],"polys":[[[23.0,1.85],[11.01,1.85],[11.01,18.08],[14.08,18.08],[14.08,11.8],[15.25,11.8],[15.25,8.99],[23.0,8.99]]],"galeria":["assets/img/pba-living.jpg","assets/img/pba-parque.jpg"],"plano2d":"assets/img/planos/pba.png"},
+    {"uf":"PB A","piso":"pb","amb":4,"dorm":3,"banos":3,"toilette":false,"orient":"Contrafrente","cub":118.2,"semi":0,"desc":160.69,"descTipo":"Parque propio con pileta","estado":"vendida","c":[14.59,5.45],"polys":[[[23.0,1.85],[11.01,1.85],[11.01,18.08],[14.08,18.08],[14.08,11.8],[15.25,11.8],[15.25,8.99],[23.0,8.99]]],"galeria":["assets/img/pba-living.jpg","assets/img/pba-parque.jpg"],"plano2d":"assets/img/planos/pba.png","plano3d":"assets/img/planos3d/pba.jpg"},
     {"uf":"PB B","piso":"pb","amb":3,"dorm":2,"banos":2,"toilette":true,"orient":"Contrafrente","cub":116.9,"semi":0,"desc":130.0,"descTipo":"Parque propio con pileta","estado":"disponible","c":[26.44,10.45],"polys":[[[15.26,9.02],[15.26,11.82],[22.99,11.82],[22.99,14.95],[30.2,14.95],[30.2,1.85],[22.99,1.85],[22.99,9.02]]],"galeria":["assets/img/pbb-living.jpg","assets/img/pbb-parque.jpg"],"plano2d":"assets/img/planos/pbb.png"},
     {"uf":"PB C","piso":"pb","amb":4,"dorm":3,"banos":3,"toilette":true,"orient":"Frente","cub":145.8,"semi":0,"desc":74.04,"descTipo":"Parque propio al frente","estado":"reservada","c":[25.61,21.68],"polys":[[[30.2,14.98],[22.95,14.98],[22.95,18.14],[15.25,18.14],[15.25,26.25],[30.2,26.25]]],"plano2d":"assets/img/planos/pbc.png"},
     {"uf":"1°A","piso":"1","amb":4,"dorm":3,"banos":3,"toilette":true,"orient":"Frente","cub":153.9,"semi":23.9,"desc":0,"descTipo":"","estado":"vendida","c":[4.73,21.68],"polys":[[[0.23,14.98],[0.23,27.88],[15.21,27.88],[15.21,18.08],[14.01,18.08],[14.01,14.98],[11.45,14.98],[11.45,18.08],[7.46,18.08],[7.46,14.98]]],"galeria":["assets/img/tipoA-living.jpg","assets/img/tipoA-dormitorio.jpg","assets/img/tipoA-vestidor.jpg"],"plano2d":"assets/img/planos/1a.png"},
@@ -1235,7 +1235,7 @@ function renderUMedia(at) {
   const items = unitMedia(curU, curTab), fit = curTab === 'galeria' ? '' : ' class="fit"';
   $('#uMedia').innerHTML = `<div class="car">${items.map(m => `<div${fit}>${m}</div>`).join('')}</div>`;
   $$('#uTabs button').forEach(b => b.classList.toggle('on', b.dataset.t === curTab));
-  $('.ustage').classList.toggle('plano', curTab === 'plano2d' && !!curU.plano2d);
+  $('.ustage').classList.toggle('plano', (curTab === 'plano2d' && !!curU.plano2d) || (curTab === 'plano3d' && !!curU.plano3d));
   const car = $('#uMedia .car'), many = items.length > 1;
   $('#uPrev').hidden = $('#uNext').hidden = !many;
   counter(car, $('#uCount'));
