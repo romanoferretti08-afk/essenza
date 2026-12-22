@@ -556,7 +556,7 @@ select option{background:#1b1915}
     <section class="ustage">
       <div id="uMedia"></div>
       <div class="ushade t"></div><div class="ushade b"></div>
-      <div class="tabs glass" id="uTabs"><button data-t="plano2d">Plano 2D</button><button data-t="plano3d">Plano 3D</button><button data-t="galeria" class="on">Galería</button><button data-t="tour">Tour 360°</button></div>
+      <div class="tabs glass" id="uTabs"><button data-t="plano2d" class="on">Plano 2D</button><button data-t="plano3d">Plano 3D</button><button data-t="galeria">Galería</button><button data-t="tour">Tour 360°</button></div>
       <button class="unav prev glass" id="uPrev" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
       <button class="unav next glass" id="uNext" aria-label="Siguiente"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
       <span class="ucount glass" id="uCount"></span>
@@ -1368,7 +1368,7 @@ $('#uPrev').onclick = () => step($('#uMedia .car'), -1);
 $('#uNext').onclick = () => step($('#uMedia .car'), 1);
 function openUnit(uf, desdeAzotea) {
   const u = U.find(x => x.uf === uf); if (!u) return;
-  curU = u; curTab = 'galeria';
+  curU = u; curTab = 'plano2d';
   const st = ST[u.estado], f = floorOf(u.piso);
   $('#uTitle').textContent = 'Unidad ' + u.uf;
   const b = $('#uBadge'); b.textContent = st.t; b.style.setProperty('--c', st.c);
@@ -1387,12 +1387,10 @@ function openUnit(uf, desdeAzotea) {
     try { await navigator.clipboard.writeText(url); toast('Link de la unidad copiado'); } catch { toast(url); }
   };
   $('#uContact').onclick = () => { openSection('contact'); contactUF = u.uf; $('#cMsg').value = `Hola, me interesa la unidad ${u.uf} de ${P.nombre} (${tipo(u.amb)}, ${m2(u.tot)}). ¿Me pasan más información?`; };
-  const ia = desdeAzotea ? (u.galeria || []).findIndex(g => /azotea/i.test(g)) : -1;
   renderUMedia();
   if (!desdeAzotea && (screen !== 'pisos' || piso !== u.piso)) go('pisos', u.piso);
   setHash('#uf-' + slug(u.uf));
   openOv('unit');
-  if (ia > 0) requestAnimationFrame(() => { const car = $('#uMedia .car'); car.scrollLeft = ia * car.clientWidth; car.onscroll(); });
 }
 
 /* El proyecto */
