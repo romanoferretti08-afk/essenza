@@ -611,7 +611,7 @@ select option{background:#1b1915}
     <h2>Avance de obra</h2>
     <p class="olead">Seguí cómo va tu casa en altura. Cada 10% de avance publicamos una actualización con fotos, video y un resumen de lo realizado.</p>
     <div class="onow"><span class="n"><span id="oPc"></span><i>%</i></span><div><span class="l">de avance de obra</span><span class="obad" id="oEj">Datos de ejemplo</span></div></div>
-    <div class="otr" id="oTr" tabindex="0" role="slider" aria-label="Avance de la obra" aria-valuemin="10" aria-valuemax="100"></div>
+    <div class="otr" id="oTr" tabindex="0" role="slider" aria-label="Avance de la obra" aria-valuemin="0" aria-valuemax="100"></div>
     <div class="oends"><span>0% · Inicio</span><span>100% · Entrega</span></div>
     <h3>Las 10 etapas</h3>
     <div class="ocs" id="oCs"></div>
@@ -772,6 +772,7 @@ const CONFIG = {
   // Avance de obra. actual: último porcentaje publicado. ejemplo: true muestra el cartel "Datos de ejemplo".
   // En cada etapa se puede sumar: fecha: 'Marzo 2027', video: 'assets/video/avance-30.mp4', fotos: ['assets/img/obra/foto1.jpg', '...']
   obra: { actual: 30, ejemplo: true, etapas: [
+    { pct: 0, titulo: 'Inicio', texto: 'El punto de partida: el terreno y el proyecto listo para empezar.', img: 'assets/img/obra/obra-0.jpg' },
     { pct: 10, titulo: 'Fundaciones', texto: 'Excavación, bases y vigas de fundación.', img: 'assets/img/obra/obra-10.jpg' },
     { pct: 20, titulo: 'Estructura de planta baja', texto: 'Columnas y losa sobre planta baja.', img: 'assets/img/obra/obra-20.jpg' },
     { pct: 30, titulo: 'Estructura del 1° piso', texto: 'La estructura llega al primer piso.', img: 'assets/img/obra/obra-30.jpg' },
@@ -1257,15 +1258,15 @@ function renderVids(i = 0) {
 }
 $('#vThumbs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) renderVids(+b.dataset.i); });
 const OB = CONFIG.obra, ON = OB.etapas.length; let oI = -1, oPos = 0, oGo = 0, oRaf = 0, oDrag = false;
-const oPub = e => e.pct <= OB.actual, oIdx = p => Math.max(0, Math.min(ON - 1, Math.round(p / 10) - 1));
+const oPub = e => e.pct <= OB.actual, oIdx = p => Math.max(0, Math.min(ON - 1, Math.round(p / 10)));
 const oCam = '<svg viewBox="0 0 24 24"><path d="M3 8h4l1.5-2.5h7L17 8h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg>';
 function oStage(i) { // cambia la etapa (imagen y textos) solo al pasar por cada 10 %
   if (i === oI) return; oI = i; const e = OB.etapas[i], pub = oPub(e);
   $$('#oIm img').forEach((m, j) => m.classList.toggle('on', j <= i));
-  $$('#oCs button').forEach((b, j) => { b.classList.toggle('on', j === i); b.setAttribute('aria-pressed', j === i); });
-  const w = $('#oCs'), c = w.children[i]; if (w.scrollWidth > w.clientWidth) w.scrollTo({ left: c.offsetLeft - w.offsetLeft - w.clientWidth / 2 + c.offsetWidth / 2, behavior: 'smooth' });
+  $$('#oCs button').forEach(b => { const on = +b.dataset.i === i; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  const w = $('#oCs'), c = w.children[Math.max(0, i - 1)]; if (w.scrollWidth > w.clientWidth) w.scrollTo({ left: c.offsetLeft - w.offsetLeft - w.clientWidth / 2 + c.offsetWidth / 2, behavior: 'smooth' });
   $('#oCp').textContent = e.pct + '%'; $('#oCt').textContent = e.titulo; $('#oCx').textContent = e.texto;
-  $('#oCe').textContent = pub ? 'Publicado' + (e.fecha ? ' · ' + e.fecha : '') : 'Próximamente';
+  $('#oCe').textContent = !e.pct ? 'Antes de empezar' : pub ? 'Publicado' + (e.fecha ? ' · ' + e.fecha : '') : 'Próximamente';
   const v = e.video && pub; $('#oVi').innerHTML = v ? `<video src="${esc(e.video)}" poster="${esc(e.img)}" controls playsinline preload="metadata"></video>` : ''; $('#oIl').hidden = !!v;
   [0, 1].forEach(k => { $('#oF' + k).innerHTML = pub && e.fotos && e.fotos[k] ? `<img src="${esc(e.fotos[k])}" alt="Foto ${k + 1} de la obra al ${e.pct}%">` : oCam + `<span>${pub ? 'Foto ' + (k + 1) : 'Próximamente'}</span>`; });
   const t = $('#oTr'); t.setAttribute('aria-valuenow', e.pct); t.setAttribute('aria-valuetext', e.pct + ' %, ' + e.titulo);
@@ -1275,7 +1276,7 @@ function oDraw() {
   t.querySelector('.ofill').style.transform = `scaleX(${oPos / 100})`;
   t.querySelector('.oth').style.transform = `translate3d(${oPos / 100 * t.clientWidth}px,0,0)`;
   t.querySelector('.oth span').textContent = Math.round(oPos) + '%';
-  $$('#oTr .odot').forEach((d, j) => d.classList.toggle('in', oPos >= (j + 1) * 10 - .5));
+  $$('#oTr .odot').forEach((d, j) => d.classList.toggle('in', oPos >= j * 10 - .5));
   oStage(oIdx(oPos));
 }
 function oTick() { // el control se desliza suave hacia el destino
@@ -1290,7 +1291,7 @@ function renderAvances() {
     $('#oTr').innerHTML = '<div class="ofill"></div>' + OB.etapas.map(e => `<i class="odot" style="left:${e.pct}%"></i>`).join('') + '<div class="oth"><span></span></div>';
     $('#oIm').innerHTML = OB.etapas.map(e => `<img src="${esc(e.img)}" alt="${esc(e.titulo)}">`).join('');
     $$('#oIm img').forEach(m => m.decode && m.decode().catch(() => {}));
-    $('#oCs').innerHTML = OB.etapas.map((e, i) => `<button data-i="${i}" class="${oPub(e) ? 'pub' : ''}"><b>${e.pct}%</b><small>${oPub(e) ? 'Publicado' : 'Próximamente'}</small></button>`).join('');
+    $('#oCs').innerHTML = OB.etapas.map((e, i) => !e.pct ? '' : `<button data-i="${i}" class="${oPub(e) ? 'pub' : ''}"><b>${e.pct}%</b><small>${oPub(e) ? 'Publicado' : 'Próximamente'}</small></button>`).join('');
   }
   requestAnimationFrame(() => { $('.owrap').scrollTop = 0; cancelAnimationFrame(oRaf); oRaf = 0; oI = -1; oPos = oGo = 0; oDraw(); oTo(OB.actual); });
 }
