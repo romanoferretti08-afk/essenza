@@ -158,6 +158,7 @@ a.btn{text-decoration:none}
 #floors,.legend{z-index:2}
 .legend{color:#d8d0c3;text-shadow:0 1px 3px rgba(0,0,0,.8)}
 .ftitle small{text-shadow:0 1px 3px rgba(0,0,0,.8)}
+@media (min-aspect-ratio:1/1){.ftitle::before{content:"";position:absolute;z-index:-1;inset:-70px -90px -50px -60px;background:radial-gradient(closest-side,rgba(12,11,9,.72),rgba(12,11,9,0));pointer-events:none}.ftitle{pointer-events:none;text-shadow:0 1px 8px rgba(0,0,0,.6)}#fTitle small{color:#e9e2d6}}
 .planbox svg{width:100%;height:100%}
 .plansvg text{font-family:Inter,sans-serif;paint-order:stroke;stroke:#16140f;stroke-width:2.2px;stroke-linejoin:round}
 .plansvg .lot{fill:#211e19;stroke:#e9dcc5;stroke-width:2.5;vector-effect:non-scaling-stroke}
@@ -783,6 +784,9 @@ const MARCO_TIPO = { W: 79.77, H: 44.87, view: [0, 0, 79.77, 44.87], crop: [24.0
 const MARCO_AZOTEA = { ...MARCO_TIPO, ejes: {
   x: [[0.26, 25.1], [7.3, 32.08], [13.9, 38.31], [15.19, 39.31], [16.48, 40.43], [23.08, 47.11], [30.12, 54.29]],
   y: [[0.21, 16.38], [10.46, 24.5], [11.5, 25.93], [14.85, 28.12], [18.06, 31.26], [27.69, 38.14]] } };
+// Plantas acostadas para pantallas horizontales: calle a la izquierda, piletas a la derecha.
+// Vista cenital exacta de 68 x 38,25 m sacada del modelo. giro: pasa de metros del plano a metros de la imagen.
+const MARCO_H = { W: 68, H: 38.25, view: [0, 0, 68, 38.25], giro: ([x, y]) => [+(42.05 - y).toFixed(3), +(x + 3.89).toFixed(3)] };
 const CONFIG = {
   proyecto: {
     nombre: 'ESSENZA',
@@ -823,10 +827,10 @@ const CONFIG = {
   // view = zona visible en computadora [x, y, ancho, alto] en metros (la que cubren los renders cenitales)
   planta: { W: 67.59, H: 38.02, ox: 18.61, oy: 2.61, bw: 30.36, bh: 28.03, view: [8.8, 2.5, 49.9, 28.15] },
   pisos: [
-    { id: 'az', nombre: 'Azotea', corto: 'Azotea', planta: 'assets/img/planta-azotea-render2.jpg', render: true, marco: MARCO_AZOTEA, nota: 'Azoteas propias de las unidades del 2° piso' },
-    { id: '2',  nombre: 'Piso 2', corto: '2', planta: 'assets/img/planta-tipo-render2.jpg', render: true, marco: MARCO_TIPO },
-    { id: '1',  nombre: 'Piso 1', corto: '1', planta: 'assets/img/planta-tipo-render2.jpg', render: true, marco: MARCO_TIPO },
-    { id: 'pb', nombre: 'Planta baja', corto: 'PB', planta: 'assets/img/planta-pb-render3.jpg', render: true,
+    { id: 'az', nombre: 'Azotea', corto: 'Azotea', planta: 'assets/img/planta-azotea-render2.jpg', plantaH: 'assets/img/planta-azotea-h.jpg', render: true, marco: MARCO_AZOTEA, nota: 'Azoteas propias de las unidades del 2° piso' },
+    { id: '2',  nombre: 'Piso 2', corto: '2', planta: 'assets/img/planta-tipo-render2.jpg', plantaH: 'assets/img/planta-p2-h.jpg', render: true, marco: MARCO_TIPO },
+    { id: '1',  nombre: 'Piso 1', corto: '1', planta: 'assets/img/planta-tipo-render2.jpg', plantaH: 'assets/img/planta-p1-h.jpg', render: true, marco: MARCO_TIPO },
+    { id: 'pb', nombre: 'Planta baja', corto: 'PB', planta: 'assets/img/planta-pb-render3.jpg', plantaH: 'assets/img/planta-pb-h.jpg', render: true,
       // Este render muestra el terreno entero con su propio encuadre (en metros). geo pasa del plano al render:
       // x = xPlano + geo[0] ; y = geo[1] + (yPlano - geo[3]) * geo[2]
       marco: { W: 79.77, H: 44.87, view: [0, 0, 79.77, 44.87], crop: [24.0, 0.3, 31.5, 39.5], geo: [24.18, 17.65, 0.8123, 1.85] },
@@ -1222,19 +1226,20 @@ function onFloor(fid) {
 }
 // Encuadre: completo (16:9, con el entorno) o recortado al edificio (celular y miniatura)
 function planVB(crop, f) {
+  if (!crop && f && f.plantaH) return MARCO_H.view.slice();
   if (f && f.marco) return (crop ? f.marco.crop : f.marco.view).slice();
   return crop ? [PL.ox - 0.6, PL.oy - 0.6, PL.bw + 1.2, PL.bh + 3] : PL.view.slice();
 }
 function planSVG(fid, o = {}) {
-  const f = floorOf(fid), vb = planVB(o.crop, f), M = f.marco;
+  const f = floorOf(fid), vb = o.vb || planVB(o.crop, f), acostada = !o.crop && !!f.plantaH, M = acostada ? MARCO_H : f.marco, img = acostada ? f.plantaH : f.planta;
   const k = o.k || vb[2] / 800;            // metros por píxel en pantalla
   const pw = (t, v) => { let i = 1; while (i < t.length - 1 && v > t[i][0]) i++; const [a, b] = t[i - 1], [c, d] = t[i]; return +(b + (v - a) * (d - b) / (c - a)).toFixed(3); };
-  const T = M && M.ejes ? ([x, y]) => [pw(M.ejes.x, x), pw(M.ejes.y, y)] : M ? ([x, y]) => [+(x + M.geo[0]).toFixed(3), +(M.geo[1] + (y - M.geo[3]) * M.geo[2]).toFixed(3)] : q => q;
+  const T = M && M.giro ? M.giro : M && M.ejes ? ([x, y]) => [pw(M.ejes.x, x), pw(M.ejes.y, y)] : M ? ([x, y]) => [+(x + M.geo[0]).toFixed(3), +(M.geo[1] + (y - M.geo[3]) * M.geo[2]).toFixed(3)] : q => q;
   const W = M ? M.W : PL.W, Hh = M ? M.H : PL.H;
   const pts = a => a.map(q => T(q).join(',')).join(' ');
   let out = `<svg class="plansvg" viewBox="${vb.join(' ')}" preserveAspectRatio="xMidYMid ${o.fill ? 'slice' : 'meet'}" role="img" aria-label="Planta ${esc(f.nombre)}">
     <rect x="0" y="0" width="${W}" height="${Hh}" fill="#191713"/>`;
-  if (f.planta) out += `<image href="${esc(f.planta)}" x="0" y="0" width="${W}" height="${Hh}" preserveAspectRatio="none" opacity="${o.mini ? (f.render ? .7 : .45) : (f.render ? 1 : .9)}"/>`;
+  if (img) out += `<image href="${esc(img)}" x="0" y="0" width="${W}" height="${Hh}" preserveAspectRatio="none" opacity="${o.mini ? (f.render ? .7 : .45) : (f.render ? 1 : .9)}"/>`;
   out += M ? '<g>' : `<g transform="translate(${PL.ox} ${PL.oy})">`;
   for (const it of onFloor(fid)) {
     const u = it.u, st = ST[u.estado], [cx, cy] = T(it.c);
@@ -1266,8 +1271,13 @@ function renderPlan() {
   const bw = planBox.clientWidth || 800, bh = planBox.clientHeight || 600;
   // Horizontal: la imagen ocupa toda la pantalla. Vertical (celular): se ve el edificio entero.
   const crop = bw / bh < 1.25, vb = planVB(crop, floorOf(piso)), fill = !crop;
-  const sc = fill ? Math.max(bw / vb[2], bh / vb[3]) : Math.min(bw / vb[2], bh / vb[3]);
-  planBox.innerHTML = planSVG(piso, { k: 1 / sc, crop, fill });
+  let sc = fill ? Math.max(bw / vb[2], bh / vb[3]) : Math.min(bw / vb[2], bh / vb[3]), view;
+  if (fill && floorOf(piso).plantaH) { // acostada: llena la pantalla sin cortar nunca el terreno (52,7 m de largo)
+    sc = Math.min(sc, bw / 55.5);
+    const vw = bw / sc, vh = bh / sc;
+    view = [Math.min(Math.max(34.5 - vw / 2, 0), Math.max(68 - vw, 0)), (38.25 - vh) / 2, vw, vh];
+  }
+  planBox.innerHTML = planSVG(piso, { k: 1 / sc, crop, fill, vb: view });
   const f = floorOf(piso), us = U.filter(u => u.piso === piso), d = us.filter(u => u.estado === 'disponible').length;
   $('#fTitle').innerHTML = `${esc(f.nombre)}<small>${us.length ? `${d} de ${us.length} unidades disponibles` : esc(floorNote(f))}</small>`;
 }
