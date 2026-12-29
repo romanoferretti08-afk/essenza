@@ -26,6 +26,9 @@ button{cursor:pointer;background:none;border:0;padding:0}
 img,video{display:block;width:100%;height:100%;object-fit:cover}
 .screen{position:fixed;inset:0;opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s}
 .screen.on{opacity:1;visibility:visible}
+/* el video queda fijo abajo mientras aparece la fachada: no se nota el paso */
+.screen.queda{transition:opacity 0s .65s,visibility 0s .65s}
+#extStage.quieto{pointer-events:none}
 .fill{position:absolute;inset:0;width:100%;height:100%}
 .panel{background:var(--panel);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:var(--r)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;font-weight:500;transition:background .2s,transform .2s}
@@ -814,7 +817,9 @@ const CONFIG = {
   },
   portada: 'assets/video/portada-loop.mp4',     // video en loop de la pantalla de inicio (o una imagen)
   portadaPoster: 'assets/img/portada-poster.jpg', // imagen que se ve mientras carga el video
-  intro: { video: 'assets/video/intro-corta.mp4', velocidad: 1 },   // versión de 5 s
+  // horizontal: vuelo desde las nubes que termina en la fachada de día (su último cuadro es fachada-dia2.jpg). En vertical sigue el que termina en el mapa.
+  intro: { video: 'assets/video/intro-corta.mp4', destino: 'mapa', velocidad: 1,
+    horizontal: { video: 'assets/video/intro-edificio.mp4', poster: 'assets/img/intro-edificio.jpg', destino: 'ext' } },   // versión de 5 s
   // Vistas del edificio. w y h = tamaño del render en píxeles.
   // zonas: polígono de cada piso sobre ESE render, en píxeles [[x,y],...].
   vistas: [
@@ -1033,16 +1038,33 @@ $('#splashLogo').innerHTML = logoHTML();
 $('#enter').onclick = () => go('intro');
 
 /* Intro */
+let introDest = 'mapa';
+const introCfg = () => innerWidth / innerHeight >= 0.9 && CONFIG.intro.horizontal ? { ...CONFIG.intro, ...CONFIG.intro.horizontal } : CONFIG.intro;
+function finIntro() {
+  if (screen !== 'intro') return;
+  const s = $('#intro'); if (introDest === 'ext') { vista = 0; s.classList.add('queda'); setTimeout(() => s.classList.remove('queda'), 900); quieto(); }
+  go(introDest);
+}
+// baja el video mientras se ve la portada, así arranca sin espera
+// el mouse quedó donde estaba "Ingresar": no resalta ningún piso hasta que se mueva de verdad
+let mx = 0, my = 0;
+addEventListener('pointerdown', e => { mx = e.clientX; my = e.clientY; }, true);
+addEventListener('pointermove', e => { const st = $('#extStage'); if (st.classList.contains('quieto')) { if (Math.hypot(e.clientX - mx, e.clientY - my) > 6) st.classList.remove('quieto'); } else { mx = e.clientX; my = e.clientY; } }, true);
+function quieto() { $('#extStage').classList.add('quieto'); }
+let introPre; function preIntro() { const c = introCfg(); if (!c.video || introPre) return; introPre = document.createElement('video'); introPre.muted = true; introPre.preload = 'auto'; introPre.src = c.video; introPre.load(); if (c.poster) new Image().src = c.poster; }
+setTimeout(() => { if (screen === 'splash') preIntro(); }, 1200);
 function startIntro() {
+  const IC = introCfg(); introDest = IC.destino || 'mapa';
+  if (introDest === 'ext') preloadTransitions();
   clearInterval(introTimer);
   const st = $('#introStage'), cd = $('#cd');
   let left;
-  if (CONFIG.intro.video) {
-    st.innerHTML = `<video class="fill" src="${esc(CONFIG.intro.video)}" autoplay muted playsinline></video>`;
-    const v = $('video', st), rate = CONFIG.intro.velocidad || 1;
+  if (IC.video) {
+    st.innerHTML = `<video class="fill" src="${esc(IC.video)}"${IC.poster ? ` poster="${esc(IC.poster)}"` : ''} autoplay muted playsinline></video>`;
+    const v = $('video', st), rate = IC.velocidad || 1;
     v.defaultPlaybackRate = v.playbackRate = rate;
     v.onloadedmetadata = () => { v.playbackRate = rate; };
-    v.onended = () => go('mapa');
+    v.onended = finIntro; v.onerror = finIntro;
     v.ontimeupdate = () => { cd.textContent = v.duration ? `faltan ${Math.ceil((v.duration - v.currentTime) / rate)} s` : ''; };
     v.play?.().catch(() => {});
     return;
@@ -1061,10 +1083,10 @@ function startIntro() {
     <text x="800" y="930" text-anchor="middle" fill="#b89f78" font-size="15" font-family="monospace">assets/video/intro.mp4</text></svg>`;
   requestAnimationFrame(() => $('.aerial', st).classList.add('play'));
   left = 6; cd.textContent = `faltan ${left} s`;
-  introTimer = setInterval(() => { left--; cd.textContent = `faltan ${left} s`; if (left <= 0) go('mapa'); }, 1000);
+  introTimer = setInterval(() => { left--; cd.textContent = `faltan ${left} s`; if (left <= 0) finIntro(); }, 1000);
 }
 function stopIntro() { clearInterval(introTimer); introTimer = null; const v = $('#introStage video'); if (v) v.pause(); }
-$('#skip').onclick = () => go('mapa');
+$('#skip').onclick = finIntro;
 
 /* Mapa de ubicación: tocar ESSENZA lleva a la fachada */
 // Video de transición del mapa a la fachada (termina en la vista de día)
