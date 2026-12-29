@@ -96,6 +96,26 @@ a.btn{text-decoration:none}
 .arrow.prev{left:16px}.arrow.next{right:16px}
 .vlabel{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:14px;align-items:center;padding:8px 8px 8px 16px;white-space:nowrap;font-size:13px}
 .vlabel .muted{color:var(--mute)}
+#toAbout{min-height:36px;padding:0 14px;margin-right:-6px}
+@media (max-aspect-ratio:9/10){#toAbout{display:none}}
+/* El proyecto: pantalla completa, foto a la izquierda y texto a la derecha */
+#about{padding:0}
+.abox{position:relative;display:grid;grid-template-columns:minmax(0,1fr) clamp(420px,42vw,680px);width:100%;height:100%;background:radial-gradient(120% 70% at 80% 0,#2a251d 0,var(--bg) 62%)}
+.abox>.ib{position:absolute;top:18px;right:18px;background:rgba(28,26,22,.9);border:1px solid var(--line);border-radius:12px}
+.abimg{position:relative;overflow:hidden}.abimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.abimg::after{content:attr(data-pie);position:absolute;left:18px;bottom:18px;padding:6px 12px;border-radius:9px;background:rgba(18,16,13,.6);font-size:12px;color:#e9e2d6}
+.abtx{overflow-y:auto;padding:18px clamp(24px,3.4vw,56px) 36px}
+.abtabs{display:flex;gap:4px;width:max-content;padding:4px;margin-bottom:clamp(24px,6vh,56px);border:1px solid var(--line);border-radius:12px;background:rgba(18,16,13,.5)}
+.abtabs button{min-height:36px;padding:0 14px;border-radius:9px;font-size:14px;font-weight:500;color:var(--ink);transition:background-color .2s,color .2s}
+.abtabs button.on,.abtabs button:hover{background:var(--sand);color:#1b1610}
+#abText{outline:0}#abText h2{margin:0 0 18px;font:300 clamp(30px,3vw,44px)/1.08 Jost,sans-serif;text-wrap:balance}
+#abText p{margin:0 0 14px;max-width:60ch;font-size:16px;line-height:1.6;color:#ddd5c8}
+.abniv{margin:24px 0 20px}.abniv div{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid var(--line)}.abniv div:last-child{border-bottom:1px solid var(--line)}.abniv dt{color:var(--mute)}.abniv dd{margin:0;text-align:right}
+#abText .abkey b{color:var(--sand);font-weight:500}
+.ablist{list-style:none;margin:22px 0 24px;padding:0}.ablist li{display:flex;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line);font-size:16px;line-height:1.4}.ablist li:last-child{border-bottom:1px solid var(--line)}
+.ablist svg{flex:none;width:18px;height:18px;fill:none;stroke:var(--sand);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#abText .cta{display:flex;gap:8px;flex-wrap:wrap;margin:26px 0 18px}.ableg{display:block;color:var(--mute);font-size:12px}
+@media (max-width:820px){.abox{display:block;overflow-y:auto}.abimg{height:34vh}.abtx{overflow:visible;padding:18px 16px 32px}.abtabs{margin-bottom:24px}.abtabs button{padding:0 11px}.abox>.ib{position:fixed;top:12px;right:12px}}
 #extStage{transition:opacity .45s}
 .tvid{opacity:0;pointer-events:none;object-fit:cover}
 .tvid.on{opacity:1}
@@ -288,7 +308,7 @@ select option{background:#1b1915}
 #scrim{position:fixed;inset:0;z-index:55;display:none}
 #scrim.on{display:block}
 /* galería / amenities / ubicación */
-#amen .box,#map .box,#about .box{height:min(780px,100%)}
+#amen .box,#map .box{height:min(780px,100%)}
 #amen .stage{flex:1;background:#0c0b09}
 #gal,#vids{flex-direction:column;gap:12px}
 #gal.on,#vids.on{display:flex}
@@ -389,16 +409,6 @@ select option{background:#1b1915}
 .mapwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0;filter:grayscale(.3) contrast(.95)}
 .mapfoot{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;padding:12px 20px}
 .mapfoot a{color:var(--sand)}
-.about{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);flex:1;overflow:hidden;min-height:0}
-.aimg{position:relative;min-height:240px}
-.atext{overflow-y:auto;padding:clamp(20px,4vw,48px)}
-.atext h3{margin:0 0 6px;font:300 clamp(32px,4vw,48px)/1.05 Jost,sans-serif;letter-spacing:-.01em}
-.atext .sub{color:var(--sand);margin:0 0 24px;font-size:14px}
-.atext p{margin:0 0 16px;max-width:62ch;font-size:16px;line-height:1.65;color:#ddd5c8}
-.atext p:first-of-type{font-size:18px;color:var(--ink)}
-.atext .end{margin-top:28px;padding-top:22px;border-top:1px solid var(--line);font:300 22px/1.35 Jost,sans-serif;color:var(--ink)}
-.atext .end b{display:block;font-weight:400;font-size:clamp(26px,3vw,34px);color:var(--sand)}
-.atext .cta{margin-top:24px;display:flex;gap:8px;flex-wrap:wrap}
 /* contacto */
 #contact .box{width:min(520px,100%)}
 #cform{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px 20px 20px;overflow-y:auto}
@@ -439,9 +449,6 @@ select option{background:#1b1915}
  .arrow.prev{left:8px}.arrow.next{right:8px}
  .ov{padding:8px}
  .fgrid,#cform{grid-template-columns:1fr}
- .about{grid-template-columns:1fr;overflow-y:auto;display:block}
- .aimg{height:220px}
- .atext{overflow:visible}
  .vlabel .muted{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -598,7 +605,7 @@ select option{background:#1b1915}
 
 <section id="ext" class="screen">
   <div id="extStage" class="fill"></div>
-  <div class="vlabel panel"><span id="vName"></span><span class="muted">Tocá un piso para ver su planta</span><button class="btn btn-sand" id="toFloors" style="min-height:36px;padding:0 14px">Ver unidades</button></div>
+  <div class="vlabel panel"><span id="vName"></span><span class="muted">Tocá un piso para ver su planta</span><button class="btn btn-ghost" id="toAbout" data-open="about">El proyecto</button><button class="btn btn-sand" id="toFloors" style="min-height:36px;padding:0 14px">Ver unidades</button></div>
 </section>
 
 <section id="pisos" class="screen">
@@ -738,13 +745,16 @@ select option{background:#1b1915}
   </div>
 </div></div>
 
-<div class="ov" id="about" role="dialog" aria-modal="true"><div class="box panel">
-  <div class="hd"><h2>El proyecto</h2><button class="ib" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <div class="about">
-    <div class="aimg" id="abImg"></div>
-    <article class="atext" id="abText"></article>
+<div class="ov" id="about" role="dialog" aria-modal="true" aria-label="El proyecto">
+  <div class="abox">
+    <div class="abimg" id="abImg"></div>
+    <div class="abtx">
+      <div class="abtabs" id="abTabs" role="tablist" aria-label="Información del proyecto"><button role="tab" data-t="0">Descripción</button><button role="tab" data-t="1">Terminaciones</button><button role="tab" data-t="2">Adicionales</button></div>
+      <article id="abText" role="tabpanel" tabindex="-1"></article>
+    </div>
+    <button class="ib" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
-</div></div>
+</div>
 
 <div class="ov" id="map" role="dialog" aria-modal="true"><div class="box panel">
   <div class="hd"><h2>Ubicación</h2><button class="ib" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -804,16 +814,28 @@ const CONFIG = {
     email: '',                        // mail de ventas
     lema: 'Casas en altura',
     cierre: ['Una arquitectura pensada para sentirse propia.', 'Una casa. En altura.'],
+    // Botón "El proyecto" (vista del edificio). Textos del brochure.
     descripcion: [
-      'Essenza nace con la intención de reinterpretar la forma de vivir en un departamento, incorporando muchas de las cualidades y sensaciones propias de una casa.',
       'Un desarrollo residencial boutique donde la amplitud, la privacidad, la luz natural y la conexión con el exterior se integran con una arquitectura contemporánea, cálida y profundamente habitable.',
-      'El concepto de Casas en altura sintetiza esa idea: viviendas pensadas no simplemente como departamentos, sino como hogares. Espacios donde interior y exterior dialogan, los balcones adquieren verdadero protagonismo y la vegetación forma parte de la arquitectura y de la experiencia cotidiana.',
-      'Essenza propone una estética contemporánea, natural y atemporal. La calidez surge de la combinación equilibrada de materiales nobles, texturas, tonos minerales, madera, vidrio, vegetación e iluminación, buscando espacios sofisticados pero relajados, elegantes sin resultar ostentosos.',
-      'Lo premium no se plantea como una acumulación de recursos ni como una expresión de lujo evidente. Se manifiesta en la calidad del diseño, las proporciones, la elección de los materiales, la resolución de los detalles, el confort y la experiencia integral de cada espacio.',
-      'La naturaleza constituye otro de sus elementos esenciales. El paisajismo acompaña la arquitectura desde el acceso hasta los balcones, terrazas y espacios comunes, aportando verde, privacidad, sombra y una relación más cercana con el exterior.',
-      'La iluminación completa esa experiencia. Durante el día, aprovechando la presencia de luz natural; durante la noche, construyendo una atmósfera cálida y serena que pone en valor la arquitectura, los materiales y la vegetación.',
-      'Essenza busca transmitir una manera de vivir: contemporánea pero cálida, sofisticada pero natural, urbana pero conectada con el verde.'
+      'La estética es contemporánea, natural y atemporal: materiales nobles, texturas, tonos minerales, madera, vidrio, vegetación e iluminación, para espacios sofisticados pero relajados.',
+      'El paisajismo acompaña la arquitectura desde el acceso hasta los balcones y terrazas. La iluminación completa la experiencia: luz natural durante el día y una atmósfera cálida y serena durante la noche.'
     ],
+    niveles: [
+      ['Planta baja · 3 unidades', 'Parque propio'],
+      ['Primer piso · 6 unidades', 'Balcones amplios'],
+      ['Segundo piso · 6 unidades', 'Terraza propia con parrilla']
+    ],
+    sinAmenities: ['Sin gastos de amenities: todo es tuyo.', 'No hay espacios compartidos que mantener. Cada unidad tiene su propio parque, balcón o terraza, y su cochera opcional, cubierta o descubierta.'],
+    terminaciones: [
+      'Aberturas de piso a techo con DVH', 'Calefacción por losa radiante con regulación individual', 'Pisos de porcelanato', 'Mesadas de Silestone o equivalente',
+      'Grifería y artefactos de baño de primera calidad', 'Inodoros inteligentes en toilettes', 'Preinstalación de aire acondicionado multisplit', 'Unidades aptas para domótica', 'Cocheras aptas para autos eléctricos'
+    ],
+    adicionales: [
+      'Configuración domótica en la unidad', 'Cargador eléctrico en cochera', 'Cambios en terminaciones', 'Pileta con solárium (planta baja)',
+      'Jacuzzi (planta baja y segundo piso)', 'Instalación de aire acondicionado', 'Cochera cubierta o descubierta (se vende por separado)'
+    ],
+    notaAdicionales: 'Los adicionales no están incluidos en el valor base de la unidad.',
+    imagenTerminaciones: 'assets/img/tipoA-living.jpg', imagenAdicionales: 'assets/img/pba-parque.jpg',
     imagenProyecto: 'assets/img/fachada-dia2.jpg'
   },
   portada: 'assets/video/portada-loop.mp4',     // video en loop de la pantalla de inicio (o una imagen)
@@ -1535,13 +1557,25 @@ function openUnit(uf, desdeAzotea) {
 }
 
 /* El proyecto */
-function renderAbout() {
-  $('#abImg').innerHTML = `<div class="fill">${CONFIG.proyecto.imagenProyecto ? media(P.imagenProyecto, 'El proyecto') : scene(1, false)}</div>`;
-  $('#abText').innerHTML = `<h3>${esc(P.lema)}</h3><p class="sub">${esc(P.direccion)} · ${esc(P.localidad)}</p>`
-    + P.descripcion.map(t => `<p>${esc(t)}</p>`).join('')
-    + `<div class="end">${esc(P.cierre[0])}<b>${esc(P.cierre[1])}</b></div>`
-    + `<div class="cta"><button class="btn btn-sand" data-go="pisos">Ver unidades</button><button class="btn btn-ghost" data-open="contact">Consultar</button></div>`;
+function renderAbout(i = 0) {
+  const L = a => `<ul class="ablist${i === 2 ? ' mas' : ''}">${a.map(t => `<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${i === 2 ? 'M12 6v12M6 12h12' : 'M5 12.5l4.5 4.5L19 7.5'}"/></svg>${esc(t)}</li>`).join('')}</ul>`;
+  const V = [
+    [P.imagenProyecto, 'Imagen ilustrativa', `<h2>Quince residencias. Cada una con lo suyo.</h2>${P.descripcion.map(t => `<p>${esc(t)}</p>`).join('')}
+      <dl class="abniv">${P.niveles.map(n => `<div><dt>${esc(n[0])}</dt><dd>${esc(n[1])}</dd></div>`).join('')}</dl><p class="abkey"><b>${esc(P.sinAmenities[0])}</b> ${esc(P.sinAmenities[1])}</p>`],
+    [P.imagenTerminaciones, 'Imagen ilustrativa', `<h2>Calidad que se nota</h2>${L(P.terminaciones)}`],
+    [P.imagenAdicionales, 'Imagen con opcionales', `<h2>Terminaciones a tu medida</h2><p>Opciones para sumar a tu unidad.</p>${L(P.adicionales)}<p class="abkey">${esc(P.notaAdicionales)}</p>`]
+  ];
+  const [img, pie, html] = V[i], box = $('#abImg'), old = box.querySelector('img:last-of-type');
+  if (!old || old.getAttribute('src') !== img) { // fundido entre fotos
+    const n = new Image(); n.alt = ''; n.src = img; box.append(n);
+    if (old) n.decode().catch(() => {}).then(() => { const k = n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 500, easing: 'ease-out' }); k.finished.catch(() => {}).then(() => box.querySelectorAll('img').forEach(x => { if (x !== box.querySelector('img:last-of-type')) x.remove(); })); });
+  }
+  box.dataset.pie = pie;
+  $('#abText').innerHTML = html + `<div class="cta"><button class="btn btn-sand" data-go="pisos">Ver unidades</button><button class="btn btn-ghost" data-open="contact">Consultar</button></div><small class="ableg">Imágenes ilustrativas y sujetas a modificaciones. Proyecto sujeto a aprobación de planos.</small>`;
+  $('#about .abtx').scrollTop = 0;
+  $$('#abTabs button').forEach((b, j) => { b.classList.toggle('on', j === i); b.setAttribute('aria-selected', j === i); });
 }
+$('#abTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) renderAbout(+b.dataset.t); });
 
 /* Galería */
 function renderGal() {
