@@ -350,17 +350,12 @@ select option{background:#1b1915}
 .owrap .ib{position:absolute;top:16px;right:16px;z-index:3;background:rgba(28,26,22,.9);border:1px solid var(--line);border-radius:12px}
 .oin h2{margin:0;font:300 clamp(28px,3.4vw,38px)/1.1 Jost,sans-serif}
 .obad{display:inline-block;margin-top:7px;padding:4px 10px;border-radius:999px;border:1px solid rgba(216,195,160,.45);color:var(--sand);font-size:11.5px}
-.otr{position:relative;height:6px;margin:56px 13px 0;border-radius:9px;background:rgba(255,255,255,.15);cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.otr.drag{cursor:grabbing}
-.otr::after{content:'';position:absolute;inset:-22px -13px}
+.otr{position:relative;height:6px;margin:56px 13px 0;border-radius:9px;background:rgba(255,255,255,.15)}
 .ofill{position:absolute;inset:0;border-radius:9px;background:linear-gradient(90deg,#a88c61,var(--sand));transform-origin:0 50%;will-change:transform}
 .odot{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--bg);border:2px solid rgba(255,255,255,.3);transition:background .25s,border-color .25s}
 .odot.in{background:#1b1610;border-color:var(--sand)}
 .oth{position:absolute;left:0;top:50%;width:0;height:0;z-index:2;will-change:transform}
-.oth::before{content:'';position:absolute;left:-14px;top:-14px;width:28px;height:28px;box-sizing:border-box;border-radius:50%;background:#fff;border:6px solid var(--sand);box-shadow:0 3px 14px rgba(0,0,0,.55);transition:transform .18s}
-.otr.drag .oth::before{transform:scale(1.16)}
-.otr:focus-visible{outline:none}
-.otr:focus-visible .oth::before{box-shadow:0 0 0 4px rgba(216,195,160,.4)}
+.oth::before{content:'';position:absolute;left:-10px;top:-10px;width:20px;height:20px;border-radius:50%;background:var(--sand);box-shadow:0 0 0 5px rgba(216,195,160,.22)}
 .oth span{position:absolute;bottom:23px;left:0;transform:translateX(-50%);padding:4px 10px;border-radius:8px;background:var(--sand);color:#1b1610;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
 .oends{display:flex;justify-content:space-between;margin:18px 0 0;font-size:12px;color:var(--mute)}
 .ocs{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px}
@@ -729,7 +724,7 @@ select option{background:#1b1915}
       <div class="om0"><div id="oIm"></div><span>Imagen ilustrativa de la etapa</span></div>
     </div>
     <div class="ofix">
-      <div class="otr" id="oTr" tabindex="0" role="slider" aria-label="Avance de la obra" aria-valuemin="0"></div>
+      <div class="otr" id="oTr" role="progressbar" aria-label="Avance de la obra" aria-valuemin="0" aria-valuemax="100"></div>
       <div class="oends"><span>0% · Inicio</span><span>100% · Entrega</span></div>
       <div class="ocs" id="oCs"></div>
     </div>
@@ -904,9 +899,9 @@ const CONFIG = {
   // Videos del menú: titulo, src (mp4) y poster (imagen mientras carga)
   // ej: { titulo: 'Recorrido', src: 'assets/video/recorrido.mp4', poster: 'assets/img/recorrido.jpg' }
   videos: [],
-  // Avance de obra. actual: último porcentaje publicado (el slider llega hasta ahí; las etapas siguientes quedan bloqueadas). ejemplo: true muestra el cartel "Datos de ejemplo".
+  // Avance de obra. actual: último porcentaje publicado (la barra queda fija ahí; las etapas siguientes quedan bloqueadas). ejemplo: true muestra el cartel "Datos de ejemplo".
   // En cada etapa se suman 2 fotos y 1 video: fecha: 'Marzo 2027', fotos: ['assets/img/obra/30-1.jpg', 'assets/img/obra/30-2.jpg'], video: 'assets/video/avance-30.mp4', videoPoster: 'assets/img/obra/30-v.jpg'
-  obra: { actual: 30, ejemplo: true, etapas: [
+  obra: { actual: 30, ejemplo: false, etapas: [
     { pct: 0, titulo: 'Inicio', texto: 'El punto de partida: el terreno y el proyecto listo para empezar.', img: 'assets/img/obra/obra-0.jpg' },
     { pct: 10, titulo: 'Fundaciones', texto: 'Excavación, bases y vigas de fundación.', img: 'assets/img/obra/obra-10.jpg' },
     { pct: 20, titulo: 'Estructura de planta baja', texto: 'Columnas y losa sobre planta baja.', img: 'assets/img/obra/obra-20.jpg' },
@@ -1404,7 +1399,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { if (stack.length) closeOv(stack[stack.length - 1]); else { closeSearch(); closeMenu(); } }
   if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
     const d = e.key === 'ArrowRight' ? 1 : -1, last = stack[stack.length - 1];
-    if (last === 'avances') setObra(oIdx(oGo) + d); else if (last === 'gal') step($('#gCar'), d); else if (last === 'broch') step($('#bCar'), d); else if (last === 'unit') step($('#uMedia .car'), d); else if (!last && screen === 'ext') $('#dn').click();
+    if (last === 'avances') setObra(oI + d); else if (last === 'gal') step($('#gCar'), d); else if (last === 'broch') step($('#bCar'), d); else if (last === 'unit') step($('#uMedia .car'), d); else if (!last && screen === 'ext') $('#dn').click();
   }
 });
 function renderVids(i = 0) {
@@ -1416,7 +1411,7 @@ function renderVids(i = 0) {
   $('#vThumbs').innerHTML = V.map((x, j) => `<button data-i="${j}" class="${j === i ? 'on' : ''}" aria-label="${esc(x.titulo)}">${media(x.poster, x.titulo)}<span>${esc(x.titulo)}</span></button>`).join('');
 }
 $('#vThumbs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) renderVids(+b.dataset.i); });
-const OB = CONFIG.obra, ON = OB.etapas.length; let oI = -1, oPos = 0, oGo = 0, oRaf = 0, oDrag = false;
+const OB = CONFIG.obra, ON = OB.etapas.length; let oI = -1;
 const oPub = e => e.pct <= OB.actual, oIdx = p => Math.max(0, Math.min(ON - 1, Math.round(p / 10)));
 const oPlay = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5z"/></svg>';
 const oCam = '<svg viewBox="0 0 24 24"><path d="M3 8h4l1.5-2.5h7L17 8h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg>';
@@ -1430,47 +1425,34 @@ function oStage(i) { // cambia la etapa (imagen y textos) solo al pasar por cada
   const vac = (ic, t) => ic + `<span>${t}</span>`;
   [0, 1].forEach(k => { $('#oF' + k).innerHTML = pub && e.fotos && e.fotos[k] ? `<img src="${esc(e.fotos[k])}" alt="Foto ${k + 1} de la obra al ${e.pct}%">` : vac(oCam, 'Foto ' + (k + 1)); });
   $('#oVi').innerHTML = e.video && pub ? `<video src="${esc(e.video)}" poster="${esc(e.videoPoster || '')}" controls playsinline preload="metadata"></video>` : vac(oPlay, 'Video');
-  const t = $('#oTr'); t.setAttribute('aria-valuenow', e.pct); t.setAttribute('aria-valuetext', e.pct + ' %, ' + e.titulo);
 }
-function oDraw() {
-  const t = $('#oTr');
-  t.querySelector('.ofill').style.transform = `scaleX(${oPos / 100})`;
-  t.querySelector('.oth').style.transform = `translate3d(${oPos / 100 * t.clientWidth}px,0,0)`;
-  t.querySelector('.oth span').textContent = Math.round(oPos) + '%';
-  $$('#oTr .odot').forEach((d, j) => d.classList.toggle('in', oPos >= j * 10 - .5));
-  oStage(oIdx(oPos));
+function oDraw() { // la barra es fija: marca siempre el avance real (OB.actual)
+  const t = $('#oTr'), p = OB.actual;
+  t.setAttribute('aria-valuenow', p);
+  t.querySelector('.ofill').style.transform = `scaleX(${p / 100})`;
+  t.querySelector('.oth').style.left = p + '%';
+  t.querySelector('.oth span').textContent = p + '%';
+  $$('#oTr .odot').forEach((d, j) => d.classList.toggle('in', p >= j * 10));
 }
 function oFit() { // reserva el alto del texto más largo, así la ventana no se mueve al cambiar de etapa
   const c = $('#oCard').firstElementChild, i = Math.max(0, oI); c.style.minHeight = '0'; c.style.alignSelf = 'start'; $('#oCp').textContent = '100%'; let m = 0;
   OB.etapas.forEach(e => { $('#oCt').textContent = e.titulo; $('#oCx').textContent = e.texto; $('#oCe').textContent = 'Publicado' + (e.fecha ? ' · ' + e.fecha : ''); m = Math.max(m, c.offsetHeight); });
   c.style.minHeight = Math.ceil(m) + 'px'; c.style.alignSelf = ''; oI = -1; oStage(i);
 }
-function oTick() { // el control se desliza suave hacia el destino
-  const d = oGo - oPos; oPos = Math.abs(d) < .05 ? oGo : oPos + d * (oDrag ? .38 : .13); oDraw();
-  oRaf = oPos === oGo ? 0 : requestAnimationFrame(oTick);
-}
-function oTo(p) { oGo = Math.max(0, Math.min(OB.actual, p)); /* no pasa del avance actual */ if (matchMedia('(prefers-reduced-motion: reduce)').matches) { oPos = oGo; return oDraw(); } if (!oRaf) oRaf = requestAnimationFrame(oTick); }
-function setObra(i) { oTo(OB.etapas[Math.max(0, Math.min(ON - 1, i))].pct); }
+// Los botones muestran las fotos de las etapas ya publicadas; la barra no se mueve
+function setObra(i) { oStage(Math.max(1, Math.min(oIdx(OB.actual), i))); }
 function renderAvances() {
   if (!$('#oCs').children.length) {
     $('#oPc').textContent = OB.actual; $('#oEj').hidden = !OB.ejemplo;
     $('#oTr').innerHTML = '<div class="ofill"></div>' + OB.etapas.map(e => `<i class="odot" style="left:${e.pct}%"></i>`).join('') + '<div class="oth"><span></span></div>';
-    $('#oTr').setAttribute('aria-valuemax', OB.actual);
     $('#oIm').innerHTML = OB.etapas.map(e => `<img src="${esc(e.img)}" alt="${esc(e.titulo)}">`).join('');
     $$('#oIm img').forEach(m => m.decode && m.decode().catch(() => {}));
     $('#oCs').innerHTML = OB.etapas.map((e, i) => !e.pct ? '' : `<button data-i="${i}" ${oPub(e) ? 'class="pub"' : 'disabled'}><b>${e.pct}%</b><small>${oPub(e) ? 'Publicado' : 'Próximamente'}</small></button>`).join('');
   }
-  requestAnimationFrame(() => { $('.oin').scrollTop = 0; cancelAnimationFrame(oRaf); oRaf = 0; oI = -1; oPos = oGo = 0; oFit(); oDraw(); oTo(OB.actual); });
+  requestAnimationFrame(() => { $('.oin').scrollTop = 0; oI = oIdx(OB.actual); oFit(); oDraw(); });
 }
 $('#oCs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setObra(+b.dataset.i); });
-{
-  const t = $('#oTr'), at = e => { const r = t.getBoundingClientRect(); return (e.clientX - r.left) / r.width * 100; };
-  t.addEventListener('pointerdown', e => { oDrag = true; t.classList.add('drag'); t.setPointerCapture(e.pointerId); oTo(at(e)); });
-  t.addEventListener('pointermove', e => { if (oDrag) oTo(at(e)); });
-  ['pointerup', 'pointercancel'].forEach(n => t.addEventListener(n, () => { if (!oDrag) return; oDrag = false; t.classList.remove('drag'); setObra(oIdx(oGo)); })); // al soltar se acomoda en el 10 % más cercano
-  t.addEventListener('keydown', e => { if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); setObra(e.key === 'Home' ? 0 : ON - 1); } });
-  addEventListener('resize', () => { if ($('#avances').classList.contains('on')) { oFit(); oDraw(); } });
-}
+addEventListener('resize', () => { if ($('#avances').classList.contains('on')) oFit(); });
 $('#brochureBtn').onclick = () => { closeMenu(); if ((CONFIG.brochurePaginas || []).length) openSection('broch'); else if (CONFIG.brochure) open(CONFIG.brochure, '_blank', 'noopener'); else toast('El brochure va a estar disponible muy pronto'); };
 // Fondo difuminado con la misma imagen, para llenar la pantalla sin franjas negras
 function fBg(s, src) { const u = src && !isVid(src) ? `url("${src}")` : 'none', b = $(s); if (b.dataset.u !== u) { b.dataset.u = u; b.style.backgroundImage = u; } }
