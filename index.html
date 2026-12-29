@@ -108,6 +108,7 @@ a.btn{text-decoration:none}
 .abtabs{display:flex;gap:4px;width:max-content;padding:4px;margin-bottom:clamp(24px,6vh,56px);border:1px solid var(--line);border-radius:12px;background:rgba(18,16,13,.5)}
 .abtabs button{min-height:36px;padding:0 14px;border-radius:9px;font-size:14px;font-weight:500;color:var(--ink);transition:background-color .2s,color .2s}
 .abtabs button.on,.abtabs button:hover{background:var(--sand);color:#1b1610}
+@media (max-width:1180px){.abtabs button{padding:0 10px;font-size:13px}.abtx{padding-left:20px}}
 #abText{outline:0}#abText h2{margin:0 0 18px;font:300 clamp(30px,3vw,44px)/1.08 Jost,sans-serif;text-wrap:balance}
 #abText p{margin:0 0 14px;max-width:60ch;font-size:16px;line-height:1.6;color:#ddd5c8}
 .abniv{margin:24px 0 20px}.abniv div{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid var(--line)}.abniv div:last-child{border-bottom:1px solid var(--line)}.abniv dt{color:var(--mute)}.abniv dd{margin:0;text-align:right}
@@ -496,7 +497,7 @@ select option{background:#1b1915}
 #oCard h3{margin:10px 0 0;font:400 clamp(22px,2vw,28px)/1.2 Jost,sans-serif;text-wrap:balance}
 #oCard .st{margin:6px 0;font-size:13px;color:var(--mute)}
 #oCard p{margin:0;font-size:15px;line-height:1.5;color:#d9d1c4}
-.om0{position:relative;height:clamp(190px,calc(100dvh - 240px - var(--t)),420px);aspect-ratio:16/9;overflow:hidden;border-radius:12px;background:#0c0b09}
+.om0{position:relative;height:min(clamp(190px,calc(100dvh - 240px - var(--t)),420px),27vw);aspect-ratio:16/9;overflow:hidden;border-radius:12px;background:#0c0b09}
 .om0 img,.of img,.of video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .om0 img{opacity:0;transition:opacity .45s ease;will-change:opacity}
 .om0 img.on{opacity:1}
@@ -733,15 +734,6 @@ select option{background:#1b1915}
       <div class="ocs" id="oCs"></div>
     </div>
     <div class="o3"><div class="of" id="oF0"></div><div class="of" id="oF1"></div><div class="of" id="oVi"></div></div>
-  </div>
-</div></div>
-    </div>
-    <div class="otr" id="oTr" tabindex="0" role="slider" aria-label="Avance de la obra" aria-valuemin="0"></div>
-    <div class="oends"><span>0% · Inicio</span><span>100% · Entrega</span></div>
-    <h3>Las 10 etapas</h3>
-    <div class="ocs" id="oCs"></div>
-    <div class="ocard" id="oCard"><div><div class="pc" id="oCp"></div><h4 id="oCt"></h4><div class="st" id="oCe"></div><p id="oCx"></p></div>
-      <div class="omed"><div class="om0"><div id="oIm"></div><div id="oVi"></div><span id="oIl">Imagen ilustrativa de la etapa</span></div><div class="of" id="oF0"></div><div class="of" id="oF1"></div></div></div>
   </div>
 </div></div>
 
