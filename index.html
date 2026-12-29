@@ -76,6 +76,7 @@ a.btn{text-decoration:none}
  .tl [data-tip]:first-child:hover::after{transform:none}
 }
 #top.m #searchBtn{visibility:hidden;pointer-events:none}
+@media (min-aspect-ratio:9/10){#top.ed #searchBtn{visibility:hidden;pointer-events:none}} /* el buscador aparece recién en las plantas */
 #top.m .tr .ib:not(#edBtn),#edBtn[hidden]{display:none}
 #top.on>*{pointer-events:auto}
 .tl,.tr{display:flex;gap:8px}
@@ -1018,7 +1019,7 @@ function go(name, opt) {
   screen = name;
   $$('.screen').forEach(s => s.classList.toggle('on', s.id === name));
   top.classList.toggle('on', name === 'ext' || name === 'pisos' || name === 'mapa');
-  top.classList.toggle('m', name === 'mapa');
+  top.classList.toggle('m', name === 'mapa'); top.classList.toggle('ed', name === 'ext');
   $('#dn').hidden = name !== 'ext'; $('#edBtn').hidden = name === 'ext'; // en el edificio no hace falta
   if (name === 'intro') startIntro();
   if (name === 'mapa' || name === 'intro') preloadMapaVideo?.();
